@@ -126,7 +126,11 @@ class TestDeterministicTools(unittest.TestCase):
         r_cond = try_deterministic_tool("If the exact word 'apple' is in 'I ate a banana', reply YES; otherwise reply NO.")
         self.assertEqual(r_cond["answer"], "NO")
 
-        r_date = try_deterministic_tool("How many days are between June 2 and June 10?")
+        r_date_yearless = try_deterministic_tool("How many days are between June 2 and June 10?")
+        self.assertEqual(r_date_yearless["status"], "clarification_needed")
+        self.assertIn("year", r_date_yearless["answer"].lower())
+
+        r_date = try_deterministic_tool("How many days are between June 2, 2024 and June 10, 2024?")
         self.assertIn("8 days", r_date["answer"])
 
         r_room = try_deterministic_tool("A room has 10 people. 3 leave and 2 enter. How many remain?")

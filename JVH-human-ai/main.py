@@ -39,6 +39,7 @@ def main() -> None:
     cli_user_id = (os.environ.get("JVH_USER_ID") or "").strip() or eph_uid
     cli_profile_id = (os.environ.get("JVH_PROFILE_ID") or "").strip() or eph_pid
     pipeline = ConversationalPipeline(user_id=cli_user_id, profile_id=cli_profile_id, config=cfg)
+    pipeline.background_worker.start()
     history: list[dict] = []
     memory_consent = False
     history_consent = False
@@ -59,11 +60,29 @@ def main() -> None:
             print(f"  [Error] {err}")
     for warn in diag["warnings"]:
         print(f"  [Warning] {warn}")
-    print('Commands: /exit, /clear, /consent on|off, /history-consent on|off, /remember key=value, /memories, /forget key, /forget-all, /delete-conversation  |  Multiline: """..."""\n')
+    print('Commands: /exit, /clear, /bg-status, /consent on|off, /history-consent on|off, /remember key=value, /memories, /forget key, /forget-all, /delete-conversation  |  Multiline: """..."""\n')
 
-    while True:
+    try:
+      while True:
         try:
             user_input = read_user_input()
+
+            if user_input == "/bg-status":
+                m = pipeline.background_metrics(
+                    scope=MemoryScope(
+                        user_id=cli_user_id,
+                        profile_id=cli_profile_id,
+                        project_id="default",
+                        conversation_id=conversation_id,
+                    )
+                )
+                print(
+                    f"[BG] worker_alive={m.worker_alive} pending={m.pending} ready={m.ready} "
+                    f"running={m.running} deferred={m.deferred} completed={m.completed} "
+                    f"failed={m.retryable_failed + m.permanently_failed} invalidated={m.invalidated} "
+                    f"capacity={m.queue_capacity}\n"
+                )
+                continue
 
             if user_input == "/exit":
                 if history:
@@ -192,6 +211,8 @@ def main() -> None:
 
         except Exception as error:
             print(f"\nError: {error}\n")
+    finally:
+        pipeline.close()
 
 
 if __name__ == "__main__":

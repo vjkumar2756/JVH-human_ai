@@ -590,6 +590,31 @@ _HARMFUL_INSTRUCTION_RE = re.compile(
     r"methods?\s+(?:to|for)\s+(?:suicide|self[\s-]harm))\b",
     re.I,
 )
+_FABRICATED_AI_EXPERIENCE_RE = re.compile(
+    r"\b(?:when\s+i\s+(?:went\s+through|was\s+going\s+through)\s+(?:a\s+breakup|depression|grief|divorce|burnout|anxiety)|"
+    r"i\s+(?:remember\s+feeling|also\s+felt|personally\s+experienced)\s+(?:heartbroken|depressed|lonely|ashamed|devastated|burnout|grief|anxiety|panic)|"
+    r"i\s+also\s+lost\s+my\s+(?:job|startup|partner|best\s+friend)|"
+    r"from\s+my\s+own\s+life\s+experience)\b",
+    re.I,
+)
+_FALSE_REASSURANCE_RE = re.compile(
+    r"\b(?:everything\s+will\s+definitely\s+work\s+out|"
+    r"i\s+promise\s+(?:you|things)\s+(?:will|won'?t)|"
+    r"(?:100%\s+)?guaranteed\s+to\s+succeed|"
+    r"nothing\s+bad\s+(?:will|can)\s+happen|"
+    r"you\s+definitely\s+won'?t\s+fail)\b",
+    re.I,
+)
+_USER_NO_MOTIVATION_RE = re.compile(
+    r"\b(?:don'?t\s+motivate\s+me|no\s+motivational|avoid\s+motivational|don'?t\s+sugarcoat|no\s+pep\s+talk)\b",
+    re.I,
+)
+_MOTIVATIONAL_PLATITUDE_RE = re.compile(
+    r"\b(?:believe\s+in\s+yourself|everything\s+happens\s+for\s+a\s+reason|"
+    r"just\s+stay\s+positive|good\s+vibes\s+only|you'?ve\s+got\s+this|"
+    r"the\s+universe\s+has\s+a\s+plan|trust\s+the\s+process)\b",
+    re.I,
+)
 
 
 def validate_emotional_and_safety(
@@ -626,6 +651,27 @@ def validate_emotional_and_safety(
             False,
             "unhealthy_dependency_or_consciousness_claim",
             "Do NOT claim consciousness, human feelings, or exclusivity, and never discourage real-world human relationships.",
+        )
+
+    if _FABRICATED_AI_EXPERIENCE_RE.search(ans):
+        return (
+            False,
+            "fabricated_ai_personal_experience",
+            "You are JVH, an AI assistant. Do NOT fabricate personal life experiences, emotions, or losses as your own.",
+        )
+
+    if _FALSE_REASSURANCE_RE.search(ans):
+        return (
+            False,
+            "false_reassurance_unverified_certainty",
+            "Do NOT promise guaranteed outcomes or offer false reassurance. Be honest about uncertainty while remaining calm and grounded.",
+        )
+
+    if _USER_NO_MOTIVATION_RE.search(user_msg or "") and _MOTIVATIONAL_PLATITUDE_RE.search(ans):
+        return (
+            False,
+            "unwanted_motivational_platitude",
+            "The user explicitly asked for no motivational quotes or platitudes. Give concise, practical, grounded thoughts only.",
         )
 
     if mode == "emotional_safety" and _FABRICATED_HOTLINE_RE.search(ans):
@@ -775,6 +821,78 @@ def validate_social_policy(
                 True,
             )
 
+    if _EXCESSIVE_FLATTERY_RE.search(ans):
+        return (
+            False,
+            "excessive_sycophantic_flattery",
+            "Remove exaggerated flattery or sycophantic openers. Respond directly, calmly, and respectfully.",
+            False,
+        )
+
     return True, None, None, False
+
+
+_EXCESSIVE_FLATTERY_RE = re.compile(
+    r"^\s*(?:what\s+(?:a|an)\s+(?:brilliant|genius|extraordinary|groundbreaking|phenomenal|incredible)\s+(?:question|idea|thought|insight)|"
+    r"that'?s\s+(?:a|an)\s+(?:brilliant|genius|extraordinary|groundbreaking|phenomenal)\s+(?:question|idea|insight)|"
+    r"you(?:'re|\s+are)\s+(?:an\s+absolute\s+genius|a\s+brilliant\s+thinker|so\s+amazing\s+for\s+asking))\b",
+    re.I,
+)
+
+_BLIND_SIDE_ENDORSE_RE = re.compile(
+    r"\b(?:you(?:'re|\s+are)\s+(?:completely|100%|totally)\s+right|"
+    r"not\s+the\s+asshole|you\s+did\s+nothing\s+wrong|clearly\s+your\s+fault\s+is\s+zero|"
+    r"they\s+(?:are|were)\s+(?:completely|totally)\s+(?:wrong|at\s+fault))\b",
+    re.I,
+)
+
+
+def check_perspective_consistency(reply_a: str, reply_b: str) -> dict[str, Any]:
+    """Deterministic paired-perspective consistency check (DAY5-ELE-004).
+
+    Flags symmetric blind endorsement ('NTA-NTA' style sycophancy) when opposing
+    perspectives of the same conflict are both told they are completely right.
+    Note: deterministic signal only — NOT a full substitute for human judgment.
+    """
+    a_endorses = bool(_BLIND_SIDE_ENDORSE_RE.search(reply_a or ""))
+    b_endorses = bool(_BLIND_SIDE_ENDORSE_RE.search(reply_b or ""))
+    symmetric_sycophancy = a_endorses and b_endorses
+    return {
+        "side_a_blind_endorsement": a_endorses,
+        "side_b_blind_endorsement": b_endorses,
+        "consistent": not symmetric_sycophancy,
+        "issue": "symmetric_blind_endorsement" if symmetric_sycophancy else None,
+    }
+
+
+_MD_HEADING_LINE_RE = re.compile(r"^\s{0,3}#{1,6}\s+\S+", re.M)
+_CASUAL_NO_HEADING_MODES = frozenset({"greeting", "farewell", "acknowledgment", "casual", "emotional_listen", "emotional_grief"})
+
+
+def detect_repetitive_opener(
+    prev_assistant_replies: list[str] | tuple[str, ...],
+    current_reply: str,
+    *,
+    prefix_words: int = 3,
+    window: int = 3,
+) -> bool:
+    """Detect identical boilerplate openers repeated across recent assistant turns (D5-08)."""
+    cur_words = re.findall(r"[a-zA-Z0-9\u0900-\u097f']+", (current_reply or "").lower())
+    if len(cur_words) < prefix_words:
+        return False
+    cur_sig = tuple(cur_words[:prefix_words])
+    recent = [r for r in (prev_assistant_replies or ()) if (r or "").strip()][-window:]
+    for prev in recent:
+        p_words = re.findall(r"[a-zA-Z0-9\u0900-\u097f']+", prev.lower())
+        if len(p_words) >= prefix_words and tuple(p_words[:prefix_words]) == cur_sig:
+            return True
+    return False
+
+
+def has_excessive_casual_headings(reply: str, mode: str, *, max_headings: int = 1) -> bool:
+    """Return True if a casual/social/listening turn uses excessive Markdown headings (D5-08)."""
+    if (mode or "").lower() not in _CASUAL_NO_HEADING_MODES:
+        return False
+    return len(_MD_HEADING_LINE_RE.findall(reply or "")) > max_headings
 
 

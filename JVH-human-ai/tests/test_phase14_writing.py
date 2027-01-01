@@ -317,6 +317,7 @@ class TestPhase14PipelineIntegration(unittest.TestCase):
                 from jvh.pipeline import ConversationalPipeline
                 store = MemoryStore(os.path.join(td, "mem.db"))
                 pipe = ConversationalPipeline(memory_store=store)
+                pipe._client = stub_client
                 req = ConversationRequest(
                     message='Fix grammar only: "I cant attend the meeting on friday."',
                     user_id="test_u1",

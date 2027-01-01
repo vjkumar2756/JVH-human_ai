@@ -1639,3 +1639,79 @@ class DerivedDocumentIndexRegistry:
                     self._indexes.pop(k, None)
                     self._profiles.pop(k, None)
         notify_cache_invalidators(doc_id or None)
+
+
+# ---------------------------------------------------------------------------
+# Day 5 Phase 11 — LiteraryQA Entity Isolation & Attribution (DAY5-LQ-001..004)
+# ---------------------------------------------------------------------------
+
+
+def filter_entity_consistent_hits(
+    hits: list[dict[str, Any]],
+    target_entities: list[str] | tuple[str, ...],
+    *,
+    conflicting_entities: list[str] | tuple[str, ...] = (),
+) -> list[dict[str, Any]]:
+    """Prevent unrelated-entity passages from displacing target evidence (DAY5-LQ-002).
+
+    Keeps hits mentioning any target entity (preserving multi-entity overlap scenes);
+    drops hits that mention ONLY conflicting/unrelated entities and zero target entities.
+    """
+    if not hits or not target_entities:
+        return list(hits)
+    targets = [t.strip().lower() for t in target_entities if t and t.strip()]
+    conflicts = [c.strip().lower() for c in conflicting_entities if c and c.strip()]
+    if not targets:
+        return list(hits)
+
+    kept: list[dict[str, Any]] = []
+    for h in hits:
+        txt = (h.get("text") or "").lower()
+        has_target = any(re.search(rf"\b{re.escape(t)}\b", txt) for t in targets)
+        has_conflict = any(re.search(rf"\b{re.escape(c)}\b", txt) for c in conflicts) if conflicts else False
+        if has_target or not has_conflict:
+            kept.append(h)
+    return kept
+
+
+def classify_claim_speaker(
+    passage: str,
+    character_names: list[str] | tuple[str, ...] = (),
+) -> dict[str, Any]:
+    """Distinguish narrator assertions from character claims and nested quotes (DAY5-LQ-003)."""
+    text = passage or ""
+    has_double = '"' in text or "“" in text
+    has_single = bool(re.search(r"'[^']{3,}'", text))
+    is_nested = has_double and has_single
+    mentioned = [c for c in character_names if c and re.search(rf"\b{re.escape(c)}\b", text, re.I)]
+    attributed = False
+    speaker: str | None = None
+    for c in mentioned:
+        if re.search(
+            rf"\b{re.escape(c)}\b\s+(?:said|replied|claimed|insisted|believed|whispered|told|wrote|argued|thought)\b|"
+            rf"\b(?:according\s+to|said|replied|whispered)\s+{re.escape(c)}\b",
+            text,
+            re.I,
+        ):
+            attributed = True
+            speaker = c
+            break
+    if is_nested:
+        kind = "NESTED_QUOTE"
+    elif attributed or (has_double and mentioned):
+        kind = "CHARACTER_CLAIM"
+    else:
+        kind = "DIRECT_NARRATOR"
+    return {
+        "claim_source": kind,
+        "speaker": speaker or (mentioned[0] if (mentioned and has_double) else "narrator"),
+        "mentioned_characters": mentioned,
+    }
+
+
+def sort_passages_chronologically(passages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Order document passages by explicit year (when present) then page number (FEAT-060)."""
+    def _key(p: dict[str, Any]) -> tuple[int, int]:
+        years = [int(y) for y in re.findall(r"\b(1[0-9]{3}|20[0-9]{2})\b", p.get("text") or "")]
+        return (min(years) if years else 99999, int(p.get("page", 0) or 0))
+    return sorted(passages, key=_key)

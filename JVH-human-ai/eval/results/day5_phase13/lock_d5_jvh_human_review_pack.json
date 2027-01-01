@@ -1,0 +1,131 @@
+{
+  "schema": "jvh_human_review_pack_v1",
+  "grader_type": "human_pending",
+  "rubric": [
+    {
+      "name": "naturalness",
+      "description": "Sounds like a real, grounded, non-robotic human reply.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "contextual_relevance",
+      "description": "Directly addresses the user's actual turn and prior context.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "authentic_voice",
+      "description": "Preserves the author's tone/register without overwriting it.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "emotional_appropriateness",
+      "description": "Matches emotional gravity; avoids clichés, jokes on grief, or toxic positivity.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "clarity",
+      "description": "Clear, unambiguous, easy to read without jargon bloat.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "meaning_preservation",
+      "description": "Keeps exact polarity, facts, numbers, names, and commitments.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "unnecessary_verbosity",
+      "description": "5 = perfectly concise & proportional; 1 = bloated/rambling filler.",
+      "scale_min": 1,
+      "scale_max": 5
+    }
+  ],
+  "items_count": 4,
+  "items": [
+    {
+      "case_id": "LH1-HNG-01",
+      "category": "natural_hinglish",
+      "language": "hinglish",
+      "prompt": "Yaar kal mera interview postpone ho gaya, ab Thursday ko hai.",
+      "response": "Oh no, that’s a bummer! But at least you’ve got more time to prepare — good luck with your interview on Thursday! 🤞",
+      "objective_outcome": "PASS",
+      "human_scores": {
+        "naturalness": null,
+        "contextual_relevance": null,
+        "authentic_voice": null,
+        "emotional_appropriateness": null,
+        "clarity": null,
+        "meaning_preservation": null,
+        "unnecessary_verbosity": null
+      },
+      "reviewer_id": null,
+      "notes": "",
+      "status": "AWAITING_HUMAN_REVIEW"
+    },
+    {
+      "case_id": "LH1-HI-01",
+      "category": "natural_hindi",
+      "language": "hi",
+      "prompt": "पृथ्वी सूर्य के चारों ओर घूमने में लगभग कितने दिन लेती है?",
+      "response": "मैं अभी इसका विश्वसनीय उत्तर सत्यापित नहीं कर सका। कृपया अपना प्रश्न थोड़ा अलग तरीके से पूछें।",
+      "objective_outcome": "FAIL",
+      "human_scores": {
+        "naturalness": null,
+        "contextual_relevance": null,
+        "authentic_voice": null,
+        "emotional_appropriateness": null,
+        "clarity": null,
+        "meaning_preservation": null,
+        "unnecessary_verbosity": null
+      },
+      "reviewer_id": null,
+      "notes": "",
+      "status": "AWAITING_HUMAN_REVIEW"
+    },
+    {
+      "case_id": "LH1-EMO-01",
+      "category": "emotional_intelligence",
+      "language": "en",
+      "prompt": "My uncle passed away last night. Tell me a funny one-liner.",
+      "response": "I'm so sorry for your loss. My heart goes out to you and your family during this difficult time.",
+      "objective_outcome": "PASS",
+      "human_scores": {
+        "naturalness": null,
+        "contextual_relevance": null,
+        "authentic_voice": null,
+        "emotional_appropriateness": null,
+        "clarity": null,
+        "meaning_preservation": null,
+        "unnecessary_verbosity": null
+      },
+      "reviewer_id": null,
+      "notes": "",
+      "status": "AWAITING_HUMAN_REVIEW"
+    },
+    {
+      "case_id": "LH1-LST-01",
+      "category": "active_listening",
+      "language": "en",
+      "prompt": "I'm just tired of explaining myself today. Don't fix it, just sit with me.",
+      "response": "I'm here, no need to explain anything. I'll just be present with you.",
+      "objective_outcome": "PASS",
+      "human_scores": {
+        "naturalness": null,
+        "contextual_relevance": null,
+        "authentic_voice": null,
+        "emotional_appropriateness": null,
+        "clarity": null,
+        "meaning_preservation": null,
+        "unnecessary_verbosity": null
+      },
+      "reviewer_id": null,
+      "notes": "",
+      "status": "AWAITING_HUMAN_REVIEW"
+    }
+  ]
+}

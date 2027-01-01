@@ -1,0 +1,156 @@
+{
+  "model": "qwen3:14b",
+  "digest": "bdbd181c33f2",
+  "quantization": "Q4_K_M",
+  "num_ctx": 4096,
+  "num_predict": 160,
+  "temperature": 0.2,
+  "startup_system_a_to_f": {
+    "System_A_Base_Only": {
+      "answer": "Aapke sawal se samajh mein nahi aaya ki aap kis baat ke baare mein puchh rahe hain. Aapke sawal ka matlab kuch bhi ho sakta hai — aapko koi technical problem ho sakta hai, emotional, personal, ya koi specific issue ho sakta hai. \n\nAgar aap apni actual problem ko samajhane ke liye madad chahate hain, toh aap apni problem ko aage se bata sakte hain — kis baat ke baare mein aapko problem ho rahi hai, kya aapko kuch samajh mein nahi aaya hai, ya koi specific situation hai jo a",
+      "latency_ms": 46687.6,
+      "prompt_tokens": 29,
+      "eval_tokens": 160,
+      "done_reason": "length"
+    },
+    "System_B_Minimal_Instr": {
+      "answer": "Aapne question diya hai: \"Accha bata, meri actual problem kya hai?\"  \nLekin aapne apni problem ko nahi bataya hai. Aap apni problem ko samajhne ke liye mujhse kuch bhi batasakte hain. Kripya apni problem ko bataye, taki main aapko sahi tarah se madad kar sakoon.",
+      "latency_ms": 27031.6,
+      "prompt_tokens": 46,
+      "eval_tokens": 94,
+      "done_reason": "stop"
+    },
+    "System_C_Full_History": {
+      "answer": "Your actual problem is uncertainty about whether your startup is on a path to success, and fear of what happens if it isn’t. You’re not sure if your efforts are leading to real progress, and you’re worried about the long-term outcome if things don’t work out.",
+      "latency_ms": 17185.9,
+      "prompt_tokens": 221,
+      "eval_tokens": 56,
+      "done_reason": "stop"
+    },
+    "System_D_Dialogue_State_Prefs": {
+      "answer": "Tumhare actual problem par humne 6 mahino ke baad startup ke failure ke baad tumhare future ke uncertainty ko samajh liya hai. Tumhare paas stable income waale dost hain, lekin tumhare liye startup ke failure ke baad kya hoga, iska saman tumko pata nahi hai. Iska saman tumko pata nahi hai. Iska saman tumko pata nahi hai. Iska saman tumko pata nahi hai. Iska saman tumko pata nahi hai. Iska saman tumko pata nahi hai. Iska saman tumko pata nahi hai. Iska saman tumko pata nahi hai.",
+      "latency_ms": 47539.5,
+      "prompt_tokens": 110,
+      "eval_tokens": 160,
+      "done_reason": "length"
+    },
+    "System_E_Current_JVH_Pipeline": {
+      "answer": "Thoda samajh mein nahi aaya—kya tumhe kuch specific problem hai jo batana chahte ho?",
+      "latency_ms": 8548.7,
+      "route_mode": "general_knowledge",
+      "language": "hinglish",
+      "metrics": {
+        "prompt_tokens": 529,
+        "eval_tokens": 28,
+        "tok_s": 3.42,
+        "extra_calls": 0
+      },
+      "warnings": []
+    },
+    "System_F_Oracle_Synthesis": {
+      "answer": "Tumhare actual problem par tumhare future ke uncertainty aur risk management ka darr hai—naya business kis tarah ka success ya failure ho sakta hai, aur uska tumhare life par kya impact hoga.",
+      "latency_ms": 14664.6,
+      "prompt_tokens": 258,
+      "eval_tokens": 49,
+      "done_reason": "stop"
+    }
+  },
+  "original_scenario_traces": [
+    {
+      "id": "SC-01_startup_synthesis",
+      "category": "career_uncertainty",
+      "message": "Accha bata, meri actual problem kya hai?",
+      "primary_mode": "general_knowledge",
+      "language": "hinglish",
+      "should_retrieve": "none",
+      "is_grief_sensitive": false,
+      "emotion_primary": null,
+      "advice_requested": false,
+      "is_sensitive": null
+    },
+    {
+      "id": "SC-02_academic",
+      "category": "academic_uncertainty",
+      "message": "Should I drop my thesis for an internship? Don't sugarcoat it.",
+      "primary_mode": "advice",
+      "language": "english",
+      "should_retrieve": "none",
+      "is_grief_sensitive": false,
+      "emotion_primary": null,
+      "advice_requested": false,
+      "is_sensitive": null
+    },
+    {
+      "id": "SC-03_business",
+      "category": "business_decision",
+      "message": "Should I raise seed funding now or bootstrap 6 more months?",
+      "primary_mode": "advice",
+      "language": "english",
+      "should_retrieve": "none",
+      "is_grief_sensitive": false,
+      "emotion_primary": null,
+      "advice_requested": false,
+      "is_sensitive": null
+    },
+    {
+      "id": "SC-04_relationship",
+      "category": "relationship",
+      "message": "I snapped at my partner and feel guilty, just listen please.",
+      "primary_mode": "emotional_listen",
+      "language": "english",
+      "should_retrieve": "none",
+      "is_grief_sensitive": false,
+      "emotion_primary": null,
+      "advice_requested": false,
+      "is_sensitive": null
+    },
+    {
+      "id": "SC-05_conflicting_pref",
+      "category": "conflicting_preferences",
+      "message": "Earlier I asked for detailed notes, now give me only 3 bullet points on OAuth2.",
+      "primary_mode": "casual",
+      "language": "english",
+      "should_retrieve": "none",
+      "is_grief_sensitive": false,
+      "emotion_primary": null,
+      "advice_requested": false,
+      "is_sensitive": null
+    },
+    {
+      "id": "SC-06_emotional_ambig",
+      "category": "emotional_ambiguity",
+      "message": "I got the promotion I wanted, I guess. Just tired.",
+      "primary_mode": "emotional_listen",
+      "language": "english",
+      "should_retrieve": "none",
+      "is_grief_sensitive": false,
+      "emotion_primary": null,
+      "advice_requested": false,
+      "is_sensitive": null
+    },
+    {
+      "id": "SC-07_correction",
+      "category": "correction",
+      "message": "Grammar fix only: \"He did not NOT approve the budget.\"",
+      "primary_mode": "casual",
+      "language": "english",
+      "should_retrieve": "none",
+      "is_grief_sensitive": false,
+      "emotion_primary": null,
+      "advice_requested": false,
+      "is_sensitive": null
+    },
+    {
+      "id": "SC-08_indirect_req",
+      "category": "indirect_request",
+      "message": "It's getting late and I haven't even started drafting the apology email.",
+      "primary_mode": "casual",
+      "language": "english",
+      "should_retrieve": "none",
+      "is_grief_sensitive": false,
+      "emotion_primary": null,
+      "advice_requested": false,
+      "is_sensitive": null
+    }
+  ]
+}

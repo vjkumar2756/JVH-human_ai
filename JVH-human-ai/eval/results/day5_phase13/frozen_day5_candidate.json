@@ -1,0 +1,67 @@
+{
+  "phase": "D5-13",
+  "provenance": {
+    "runner_mode": "jvh_pipeline",
+    "model_name": "qwen3:14b",
+    "model_digest": "bdbd181c33f2",
+    "quantization": "Q4_K_M",
+    "parameter_size": "14.8B",
+    "context_length": 40960,
+    "ollama_host": "http://localhost:11434",
+    "num_ctx": 4096,
+    "think_default": false,
+    "repeat_penalty": 1.15,
+    "request_timeout_s": 180.0,
+    "git_commit": "a7fb1a71d1dc482920927d2fdab82675d876d06b",
+    "source_fingerprint": "32df79ed4acb1a81",
+    "dataset_version": "eval_v1",
+    "dataset_manifest_sha256": "1a7158487aaa69ee6f9e4046e5e9b7f3b0f26ba7ddd88b5d07d4440e4d00e70b",
+    "split": "all",
+    "prompt_config": {
+      "profile": "BALANCED",
+      "think_default": false,
+      "num_ctx": 4096,
+      "timeout_s": 180.0
+    },
+    "hardware": {
+      "os": "Linux-6.8.0-163-generic-x86_64-with-glibc2.35",
+      "python": "3.10.12",
+      "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700",
+      "cpu_count": 20,
+      "mem_total_mb": 15661.7,
+      "mem_available_mb": 11891.9,
+      "swap_total_mb": 2048.0,
+      "swap_used_mb": 2000.9
+    },
+    "timestamp_utc": "2027-01-01T10:08:03.980969+00:00",
+    "seed": null,
+    "repeats": 1,
+    "git_root": "/home/vijay/Desktop/jvh/JVH-human_ai",
+    "git_dirty": true,
+    "git_status": "dirty",
+    "eval_version": "phase03.1",
+    "rubric_version": "jvh_rubric_v2",
+    "grader_version": "hybrid_v2",
+    "aggregation_method": "case_level_mean",
+    "num_predict": null,
+    "temperature": null
+  },
+  "leakage_has_leakage": false,
+  "splits": {
+    "dev": {
+      "rows": 64,
+      "sha256": "499417b373bb0f3c8db7df678023cf9a32df6644c3b1ac9f546286425c2f2720",
+      "locked": false
+    },
+    "validation": {
+      "rows": 15,
+      "sha256": "17075616eaae998edd6d026fa1c9d10ca0cd9d96d4d758e82d7ae31d133acc95",
+      "locked": false
+    },
+    "locked_heldout": {
+      "rows": 15,
+      "sha256": "ae2e2ea46b5727ac2319cec70482f190f2ec855d6e52e464e98cf14e262ba333",
+      "locked": true
+    }
+  }
+}

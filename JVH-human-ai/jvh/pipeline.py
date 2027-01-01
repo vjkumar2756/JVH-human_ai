@@ -30,6 +30,7 @@ from .config import (
     ModelCapabilities,
     RuntimeConfig,
     RuntimeConfigError,
+    assess_resource_pressure,
     build_chat_options,
     get_runtime_config,
     probe_ollama_runtime,
@@ -57,6 +58,26 @@ from .context_budget import (
     select_relevant_history,
 )
 from .language import normalize_query_for_retrieval, normalize_unicode
+from .observability import (
+    SCHEMA_VERSION,
+    ObservabilityConfig,
+    ObservabilityStore,
+    TelemetryEventType,
+    config_fingerprint,
+    new_trace_id,
+    read_host_swap_used_mb,
+    read_process_rss_mb,
+    sanitize_reason_code,
+    utc_now_iso,
+)
+from .background import (
+    BackgroundConfig,
+    BackgroundJob,
+    BackgroundJobStore,
+    BackgroundMemoryWorker,
+    BackgroundMetricsSnapshot,
+    JobType,
+)
 from .streaming import (
     BoundedStreamBuffer,
     CancellationToken,
@@ -377,6 +398,7 @@ class ConversationalPipeline:
         retrieve_fn: RetrieveFn | None = None,
         metadata_fn: MetadataFn | None = None,
         clock: ClockProvider | None = None,
+        observability: ObservabilityStore | None = None,
     ) -> None:
         base_cfg = config or get_runtime_config()
         resolved_model = model if model is not None else base_cfg.model_name
@@ -397,6 +419,12 @@ class ConversationalPipeline:
             top_k=base_cfg.top_k,
             think_default=base_cfg.think_default,
             enable_selective_thinking=base_cfg.enable_selective_thinking,
+            num_thread=base_cfg.num_thread,
+            num_batch=base_cfg.num_batch,
+            profile_name=base_cfg.profile_name,
+            deterministic_social_fast_path=base_cfg.deterministic_social_fast_path,
+            resource_adaptation_enabled=base_cfg.resource_adaptation_enabled,
+            cache_max_entries=base_cfg.cache_max_entries,
             min_free_ram_mb=base_cfg.min_free_ram_mb,
             mode_budgets=dict(base_cfg.mode_budgets),
         )
@@ -453,11 +481,71 @@ class ConversationalPipeline:
         self.generation_coordinator = SessionGenerationCoordinator()
         self.inference_coordinator = InferenceCoordinator()
         self.continuation_manager = ContinuationManager()
+        self.observability = observability or ObservabilityStore(ObservabilityConfig.from_env())
+        # Phase 22: bounded, durable, preemptible background memory maintenance (zero plaintext payloads).
+        self.background_store = BackgroundJobStore(
+            self.memory,
+            config=BackgroundConfig(),
+            register_deletion_handler=True,
+            derived_memory_index=self.memory_index,
+            episodic_index=self.episodic_index,
+            doc_rag_registry=self.doc_rag_registry,
+            observability=self.observability,
+        )
+        self.background_worker = BackgroundMemoryWorker(
+            self.background_store,
+            inference_coordinator=self.inference_coordinator,
+        )
+
+    def background_metrics(self, *, scope: MemoryScope | None = None) -> BackgroundMetricsSnapshot:
+        """Return safe aggregate operational background-queue counts (zero plaintext)."""
+        return self.background_worker.metrics_snapshot(scope=scope)
+
+    def observability_summary(
+        self,
+        *,
+        scope: MemoryScope | None = None,
+        authorized_global: bool = False,
+    ) -> dict[str, Any]:
+        """Return non-identifying aggregate observability summary (zero raw content)."""
+        return self.observability.aggregate_summary(scope=scope, authorized_global=authorized_global)
+
+    def wipe_observability(self) -> int:
+        """Delete local telemetry files and reset dropped-event counter."""
+        return self.observability.wipe()
+
+    def enqueue_background_maintenance(
+        self,
+        job_type: JobType,
+        scope: MemoryScope,
+        source_refs: Sequence[str] = (),
+        *,
+        source_versions: dict[str, int] | None = None,
+        priority: int = 50,
+    ) -> BackgroundJob | None:
+        """Safely enqueue an eligible background maintenance job without blocking foreground."""
+        try:
+            job = self.background_store.enqueue(
+                job_type,
+                scope,
+                source_refs,
+                source_versions=source_versions,
+                priority=priority,
+            )
+            if not assess_resource_pressure(self.config).get("defer_background"):
+                self.background_worker.notify_work()
+            return job
+        except (PermissionError, ValueError, RuntimeError):
+            return None
 
     def close(self) -> None:
-        """Release derived in-memory index resources cleanly."""
+        """Gracefully stop background maintenance worker and release derived in-memory index resources."""
+        if getattr(self, "background_worker", None) is not None:
+            self.background_worker.stop()
         if getattr(self, "memory_index", None) is not None:
             self.memory_index.close()
+        if getattr(self, "memory", None) is not None and hasattr(self.memory, "close"):
+            self.memory.close()
 
     _MAX_CANONICAL_MESSAGES = 20
     _MAX_CONTEXT_REBUILDS = 2
@@ -1419,9 +1507,19 @@ class ConversationalPipeline:
             if strat_val == "END_CONVERSATION":
                 return "Got it, take care!"
             if strat_val == "LISTEN":
+                _lang = (decision.explicit_language or decision.language or "english").lower()
+                if _lang == "hindi":
+                    return "मैं आपकी बात समझ रहा हूँ। आप अपना समय लें, और अगर और साझा करना चाहें तो मैं यहीं हूँ।"
+                if _lang == "hinglish":
+                    return "Main aapki baat samajh raha hoon. Aap apna time lo, aur agar aur share karna ho to main yahan hoon."
                 return "I hear you. Take your time, and I'm here if you want to share more."
         if strict_book and (retrieval_attempted or bool(book_hash)):
             return _abstain_message(decision.language, decision.explicit_language)
+        _lang = (decision.explicit_language or decision.language or "english").lower()
+        if _lang == "hindi":
+            return "मैं अभी इसका विश्वसनीय उत्तर सत्यापित नहीं कर सका। कृपया अपना प्रश्न थोड़ा अलग तरीके से पूछें।"
+        if _lang == "hinglish":
+            return "Main abhi iska reliable jawab verify nahi kar paya. Please apna sawal thoda alag tarike se poochho."
         return "I couldn't verify a reliable response for that right now. Please try rephrasing your question."
 
     def _resolve_think(
@@ -1512,9 +1610,10 @@ class ConversationalPipeline:
         num_predict_override: int | None = None,
         temperature_override: float | None = None,
         think: bool = False,
+        turn_start_ts: float | None = None,
     ) -> dict[str, Any]:
         """Streaming Ollama invocation with cooperative cancellation, UTF-8 decoding & thinking-tag stripping."""
-        t0 = time.perf_counter()
+        t0 = turn_start_ts if turn_start_ts is not None else time.perf_counter()
         if cancel_token is not None and cancel_token.is_cancelled:
             return {
                 "content": "",
@@ -2043,6 +2142,7 @@ class ConversationalPipeline:
         generation_id: str = "",
         cancel_token: CancellationToken | None = None,
         on_raw_chunk: Callable[[str], None] | None = None,
+        turn_start_ts: float | None = None,
     ) -> dict[str, Any]:
         """Authoritative single guarded model-dispatch boundary (Phase 07.4).
 
@@ -2195,6 +2295,7 @@ class ConversationalPipeline:
                     num_predict_override=num_predict,
                     temperature_override=temperature,
                     think=think,
+                    turn_start_ts=turn_start_ts,
                 )
                 content = s_res["content"]
                 truncated = s_res["truncated"]
@@ -2349,7 +2450,7 @@ class ConversationalPipeline:
             book_hash=request.book_hash,
             book_name=request.book_name,
         )
-        return ConversationResponse(
+        resp = ConversationResponse(
             answer=answer,
             mode=mode,
             user_id=request.user_id,
@@ -2369,9 +2470,87 @@ class ConversationalPipeline:
             interrupted=interrupted,
             delivery_tier=delivery_tier,
         )
+        obs = getattr(self, "observability", None)
+        if obs is not None and obs.enabled:
+            m = resp.metrics
+            caps = getattr(self, "_capabilities", None)
+            digest = sanitize_reason_code(getattr(caps, "digest", "") if caps else "", default="unknown")
+            quant = sanitize_reason_code(getattr(caps, "quantization", "") if caps else "", default="unknown")
+            ev_status = sanitize_reason_code(ev.evidence_status, default="not_needed")
+            if ev_status not in {"not_needed", "sufficient", "insufficient", "contradictory", "unavailable"}:
+                ev_status = "unavailable"
+            outcome = "cancelled" if interrupted else (
+                "rejected" if lifecycle_state in {"ABORTED", "CANCELLED"} else "completed"
+            )
+            reason = "cancelled" if interrupted else (
+                sanitize_reason_code(m.get("done_reason"), default="ok")
+            )
+            rss_mb = read_process_rss_mb()
+            swap_mb = read_host_swap_used_mb()
+            meas_sources: dict[str, str] = {
+                "latency_ms": "process_measured",
+                "retrieval_ms": "process_measured",
+                "prompt_tokens": "model_reported" if int(m.get("prompt_tokens") or 0) > 0 else "unavailable",
+                "eval_tokens": "model_reported" if int(m.get("eval_tokens") or 0) > 0 else "unavailable",
+                "rss_mb": "process_measured" if rss_mb is not None else "unavailable",
+                "swap_used_mb": "host_measured" if swap_mb is not None else "unavailable",
+            }
+            obs.record(
+                {
+                    "schema_version": SCHEMA_VERSION,
+                    "event_type": TelemetryEventType.TURN_COMPLETED.value,
+                    "ts_utc": utc_now_iso(),
+                    "trace_id": new_trace_id(),
+                    "model_tag": sanitize_reason_code(self.model, default="unknown"),
+                    "model_digest": digest,
+                    "model_quantization": quant,
+                    "config_fingerprint": config_fingerprint(self.config.to_provenance_dict()),
+                    "route": sanitize_reason_code(mode, default="unknown"),
+                    "retrieval_attempted": bool(ev.retrieval_attempted),
+                    "evidence_accepted": bool(ev.retrieval_used),
+                    "evidence_status": ev_status,
+                    "source_count": len(ev.sources or []),
+                    "token_allocation": int(m.get("num_ctx") or self.config.num_ctx),
+                    "prompt_tokens": int(m.get("prompt_tokens") or 0),
+                    "eval_tokens": int(m.get("eval_tokens") or 0),
+                    "retry_count": int(m.get("extra_calls") or 0),
+                    "reason_code": reason,
+                    "truncated": bool(truncated),
+                    "ttft_model_ms": m.get("ttft_model_ms"),
+                    "ttft_visible_ms": m.get("ttft_visible_ms"),
+                    "ttft_validated_ms": m.get("ttft_validated_ms"),
+                    "latency_ms": float(m.get("latency_ms") or 0.0),
+                    "retrieval_ms": float(m.get("retrieval_ms") or 0.0),
+                    "tok_s": m.get("tok_s"),
+                    "rss_mb": rss_mb,
+                    "swap_used_mb": swap_mb,
+                    "measurement_sources": meas_sources,
+                    "outcome": outcome,
+                },
+                raise_on_error=False,
+                scope=MemoryScope(
+                    user_id=request.user_id,
+                    profile_id=request.profile_id,
+                    project_id=request.project_id,
+                    conversation_id=request.conversation_id,
+                    doc_id=request.book_hash or "",
+                ),
+            )
+        return resp
 
     def handle(self, request: ConversationRequest) -> ConversationResponse:
         """Authoritative single orchestration path for CLI, UI, RAG facade, and evaluation."""
+        bg_worker = getattr(self, "background_worker", None)
+        if bg_worker is not None:
+            bg_worker.begin_foreground_turn()
+        try:
+            return self._handle_inner(request)
+        finally:
+            if bg_worker is not None:
+                bg_worker.end_foreground_turn()
+
+    def _handle_inner(self, request: ConversationRequest) -> ConversationResponse:
+        """Inner foreground turn execution wrapped by foreground-priority signaling."""
         request.validate()
         t_start = time.perf_counter()
         raw = normalize_unicode(request.message)
@@ -2578,30 +2757,39 @@ class ConversationalPipeline:
             _cont_rec_active = _existing_cont
             _lifecycle.parent_response_id = _existing_cont.response_id
 
-        decision = route_message(raw, history=history, has_book=bool(book_hash))
-        if getattr(decision, "intent_decision", None) is not None:
-            intent_dec = classify_intent(
+        if "dialogue_state" in inspect.signature(route_message).parameters:
+            decision = route_message(
                 raw,
                 history=history,
-                dialogue_state=ds_snapshot,
                 has_book=bool(book_hash),
+                dialogue_state=ds_snapshot,
                 book_hash=book_hash,
             )
-            sec_strs = [s.value.lower() for s in intent_dec.secondary_intents]
-            if "social_greeting" in sec_strs and "greeting" not in sec_strs:
-                sec_strs.append("greeting")
-            decision = RouteDecision(
-                primary_mode=intent_dec.route_mode,
-                secondary_intents=sec_strs,
-                should_retrieve=intent_dec.should_retrieve,
-                confidence=intent_dec.confidence,
-                language=intent_dec.language,
-                explicit_language=intent_dec.explicit_language,
-                is_grief_sensitive=intent_dec.is_grief_sensitive,
-                is_short_social=intent_dec.is_short_social,
-                reason=intent_dec.reason,
-                intent_decision=intent_dec,
-            )
+        else:
+            decision = route_message(raw, history=history, has_book=bool(book_hash))
+            if getattr(decision, "intent_decision", None) is not None:
+                intent_dec = classify_intent(
+                    raw,
+                    history=history,
+                    dialogue_state=ds_snapshot,
+                    has_book=bool(book_hash),
+                    book_hash=book_hash,
+                )
+                sec_strs = [s.value.lower() for s in intent_dec.secondary_intents]
+                if "social_greeting" in sec_strs and "greeting" not in sec_strs:
+                    sec_strs.append("greeting")
+                decision = RouteDecision(
+                    primary_mode=intent_dec.route_mode,
+                    secondary_intents=sec_strs,
+                    should_retrieve=intent_dec.should_retrieve,
+                    confidence=intent_dec.confidence,
+                    language=intent_dec.language,
+                    explicit_language=intent_dec.explicit_language,
+                    is_grief_sensitive=intent_dec.is_grief_sensitive,
+                    is_short_social=intent_dec.is_short_social,
+                    reason=intent_dec.reason,
+                    intent_decision=intent_dec,
+                )
         ds_proposal = classify_transition(
             ds_snapshot,
             raw,
@@ -2699,6 +2887,68 @@ class ConversationalPipeline:
                     "temporal_context": {"time_sensitive_external": True, "live_internet": False},
                 },
             )
+
+        # 3e. Phase 24: Safe deterministic social fast-path for pure greetings/farewells/acks
+        if (
+            self.config.deterministic_social_fast_path
+            and decision.primary_mode in ("greeting", "farewell", "acknowledgment")
+            and not [s for s in decision.secondary_intents if s not in ("greeting", "social_greeting", "farewell", "acknowledgment")]
+            and not decision.is_grief_sensitive
+            and not book_hash
+            and not writing_coach
+            and not strict_book
+            and not getattr(request, "stream", False)
+            and getattr(request, "stream_callback", None) is None
+            and not getattr(ds_snapshot, "active_task", None)
+            and not getattr(ds_snapshot, "pending_question", None)
+            and self.memory.get_max_deletion_fence(user_id, profile_id) == turn_ctx.base_fence_version
+        ):
+            lang = (decision.language or "english").lower()
+            if decision.primary_mode == "greeting":
+                if lang == "hindi":
+                    _fast_ans = "नमस्ते! बताइए, आज मैं आपकी क्या मदद कर सकता हूँ?"
+                elif lang == "hinglish":
+                    _fast_ans = "Namaste! Batao, aaj main aapki kya help kar sakta hoon?"
+                else:
+                    _fast_ans = "Hello! How can I help you today?"
+            elif decision.primary_mode == "farewell":
+                if lang == "hindi":
+                    _fast_ans = "अलविदा! जब भी ज़रूरत हो, बात कर सकते हैं।"
+                elif lang == "hinglish":
+                    _fast_ans = "Theek hai, phir milte hain! Take care."
+                else:
+                    _fast_ans = "Goodbye! Take care."
+            else:  # acknowledgment
+                if lang == "hindi":
+                    _fast_ans = "ठीक है, बताइए आगे क्या करना है।"
+                elif lang == "hinglish":
+                    _fast_ans = "Theek hai! Aur kuch help chahiye ho toh batao."
+                else:
+                    _fast_ans = "Got it! Let me know if you need anything else."
+            dt = (time.perf_counter() - t_start) * 1000.0
+            return self._make_response(
+                request,
+                answer=_fast_ans,
+                mode=decision.primary_mode,
+                routing=routing_summary,
+                metrics={
+                    "latency_ms": round(dt, 1),
+                    "retrieval_ms": 0.0,
+                    "prompt_tokens": 0,
+                    "eval_tokens": 0,
+                    "extra_calls": 0,
+                    "model": self.model,
+                    "num_ctx": self.config.num_ctx,
+                    "deterministic_fast_path": True,
+                },
+            )
+
+        # 3f. Phase 24: Resource-aware adaptation under host memory pressure
+        _pressure = assess_resource_pressure(self.config)
+        if _pressure.get("evict_caches"):
+            self.memory_index.evict_to_max(max(16, self.config.cache_max_entries // 4))
+            if hasattr(self.episodic_store, "_derived_index"):
+                self.episodic_store._derived_index.evict_to_max(max(16, self.config.cache_max_entries // 4))
 
         # 4. Conditional RAG retrieval (with typed RetrievalPlan, doc_id scope, & deletion-epoch fence)
         rag_plan_meta: dict[str, Any] = {}
@@ -3176,15 +3426,17 @@ class ConversationalPipeline:
             ok_ev, _ = _ev_guard.accept(ev)
             if not ok_ev:
                 return
-            if ev_type in (StreamEventType.TEXT_DELTA, StreamEventType.VALIDATED_TEXT) and text:
+            delivered = False
+            try:
+                request.stream_callback(ev)
+                delivered = True
+            except Exception:
+                delivered = False
+            if delivered and ev_type in (StreamEventType.TEXT_DELTA, StreamEventType.VALIDATED_TEXT) and text:
                 if _ttft_visible_ms is None:
                     _ttft_visible_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
                 if ev_type == StreamEventType.VALIDATED_TEXT and _ttft_validated_ms is None:
                     _ttft_validated_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
-            try:
-                request.stream_callback(ev)
-            except Exception:
-                pass
 
         if _is_continuation and _cont_rec_active is not None:
             user_content = build_semantic_continuation_prompt(_cont_rec_active, language_override=_int_lang_ov)
@@ -3267,6 +3519,7 @@ class ConversationalPipeline:
             generation_id=_generation_id,
             cancel_token=_cancel_tok,
             on_raw_chunk=_chunk_cb,
+            turn_start_ts=t_start,
         )
         caps = dispatch_res["caps"]
         overrides = dispatch_res["overrides"]
@@ -3793,6 +4046,45 @@ class ConversationalPipeline:
                     require_consent=True,
                     request_permission=bool(request.memory_consent),
                 )
+            # Phase 22: defer eligible noncritical memory maintenance on completed, authorized turns only.
+            if getattr(self, "background_store", None) is not None and not truncated and not _lifecycle.interrupted:
+                _allow_bg_facts, _bg_cv = self.memory.authorize_channel(
+                    mem_scope, "allow_facts", request_permission=bool(request.memory_consent)
+                )
+                if _allow_bg_facts and gate_res.executed:
+                    _bg_refs: list[str] = []
+                    _bg_vers: dict[str, int] = {}
+                    _bg_conn = self.memory._connect()
+                    try:
+                        if mem_scope.doc_id:
+                            _bg_rows = _bg_conn.execute(
+                                "SELECT fact_id, version FROM memory_facts "
+                                "WHERE user_id=? AND profile_id=? AND project_id=? AND doc_id=? AND status='approved' "
+                                "ORDER BY updated_at DESC, fact_id DESC LIMIT 100",
+                                (mem_scope.user_id, mem_scope.profile_id, mem_scope.project_id, mem_scope.doc_id),
+                            ).fetchall()
+                        else:
+                            _bg_rows = _bg_conn.execute(
+                                "SELECT fact_id, version FROM memory_facts "
+                                "WHERE user_id=? AND profile_id=? AND project_id=? "
+                                "AND (doc_id IS NULL OR doc_id='') AND status='approved' "
+                                "ORDER BY updated_at DESC, fact_id DESC LIMIT 100",
+                                (mem_scope.user_id, mem_scope.profile_id, mem_scope.project_id),
+                            ).fetchall()
+                        for _br in _bg_rows:
+                            _ref = f"fact:{int(_br['fact_id'])}"
+                            _bg_refs.append(_ref)
+                            _bg_vers[_ref] = int(_br["version"])
+                    finally:
+                        _bg_conn.close()
+                    if _bg_refs:
+                        self.enqueue_background_maintenance(
+                            JobType.CONSOLIDATE_MEMORIES,
+                            mem_scope,
+                            source_refs=_bg_refs,
+                            source_versions=_bg_vers,
+                            priority=60,
+                        )
 
         return self._make_response(
             request,

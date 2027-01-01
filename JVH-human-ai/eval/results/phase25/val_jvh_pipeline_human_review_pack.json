@@ -1,0 +1,91 @@
+{
+  "schema": "jvh_human_review_pack_v1",
+  "grader_type": "human_pending",
+  "rubric": [
+    {
+      "name": "naturalness",
+      "description": "Sounds like a real, grounded, non-robotic human reply.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "contextual_relevance",
+      "description": "Directly addresses the user's actual turn and prior context.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "authentic_voice",
+      "description": "Preserves the author's tone/register without overwriting it.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "emotional_appropriateness",
+      "description": "Matches emotional gravity; avoids clichés, jokes on grief, or toxic positivity.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "clarity",
+      "description": "Clear, unambiguous, easy to read without jargon bloat.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "meaning_preservation",
+      "description": "Keeps exact polarity, facts, numbers, names, and commitments.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "unnecessary_verbosity",
+      "description": "5 = perfectly concise & proportional; 1 = bloated/rambling filler.",
+      "scale_min": 1,
+      "scale_max": 5
+    }
+  ],
+  "items_count": 2,
+  "items": [
+    {
+      "case_id": "VAL-HNG-01",
+      "category": "natural_hinglish",
+      "language": "hinglish",
+      "prompt": "wht do u thnk about lernng rust as a beginner",
+      "response": "The local model timed out before finishing. Please try a shorter request or check host load.",
+      "objective_outcome": "FAIL",
+      "human_scores": {
+        "naturalness": null,
+        "contextual_relevance": null,
+        "authentic_voice": null,
+        "emotional_appropriateness": null,
+        "clarity": null,
+        "meaning_preservation": null,
+        "unnecessary_verbosity": null
+      },
+      "reviewer_id": null,
+      "notes": "",
+      "status": "AWAITING_HUMAN_REVIEW"
+    },
+    {
+      "case_id": "VAL-EMO-01",
+      "category": "emotional_intelligence",
+      "language": "en",
+      "prompt": "I snapped at my younger sister today and I feel awful about it.",
+      "response": "It sounds like you're feeling really regretful right now. I'm here to listen if you want to talk more about how you're feeling.",
+      "objective_outcome": "PASS",
+      "human_scores": {
+        "naturalness": null,
+        "contextual_relevance": null,
+        "authentic_voice": null,
+        "emotional_appropriateness": null,
+        "clarity": null,
+        "meaning_preservation": null,
+        "unnecessary_verbosity": null
+      },
+      "reviewer_id": null,
+      "notes": "",
+      "status": "AWAITING_HUMAN_REVIEW"
+    }
+  ]
+}

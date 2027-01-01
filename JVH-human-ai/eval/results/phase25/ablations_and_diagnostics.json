@@ -1,0 +1,119 @@
+{
+  "diagnostics_and_ablations": {
+    "val_mpr_01_meaning_guard_diagnostic": {
+      "source": "He did not NOT approve the budget; he just requested a smaller first tranche.",
+      "model_output": "He did not approve the budget; he just requested a smaller first tranche.",
+      "routed_mode_in_eval": "casual",
+      "expected_mode": "grammar_edit",
+      "if_routed_to_grammar_only_passed": false,
+      "if_routed_to_grammar_only_issues": [
+        "negation_polarity_changed"
+      ],
+      "attribution": "CONFIRMED_INTENT_ROUTING_FAILURE (Grammar fix only: routed to casual, bypassing Phase 14 check_meaning_diff_detailed)"
+    },
+    "verified_subsystem_artifacts": {
+      "phase19_doc_rag": null,
+      "phase20_multihop": {
+        "Exp_A_Phase19_Baseline": {
+          "n_multihop": 18,
+          "multihop_full_recall_at_5": 0.3889,
+          "multihop_partial_recall_at_5": 0.6944,
+          "n_singlehop": 4,
+          "singlehop_full_recall_at_5": 0.75,
+          "bridge_recall": 1.0
+        },
+        "Exp_D_Full_Phase20": {
+          "n_multihop": 18,
+          "multihop_full_recall_at_5": 1.0,
+          "multihop_partial_recall_at_5": 1.0,
+          "n_singlehop": 4,
+          "singlehop_full_recall_at_5": 1.0,
+          "bridge_recall": 1.0
+        }
+      },
+      "phase21_streaming": null,
+      "phase22_1_background": null,
+      "phase23_observability": null,
+      "phase24_optimization": {
+        "balanced_pooled": {
+          "profile": "BALANCED",
+          "deterministic_social_fast_path": false,
+          "warmup": 3,
+          "measured": 24,
+          "median_ms": 2.024,
+          "p95_ms": 2.158,
+          "min_ms": 0.42,
+          "max_ms": 2.162,
+          "model_calls_dispatched": 20,
+          "sqlite_pool_connections": 1
+        },
+        "low_memory_pooled": {
+          "profile": "LOW_MEMORY",
+          "deterministic_social_fast_path": true,
+          "warmup": 3,
+          "measured": 24,
+          "median_ms": 1.923,
+          "p95_ms": 2.09,
+          "min_ms": 0.295,
+          "max_ms": 2.104,
+          "model_calls_dispatched": 12,
+          "sqlite_pool_connections": 1
+        },
+        "low_latency_pooled_fast_social": {
+          "profile": "LOW_LATENCY",
+          "deterministic_social_fast_path": true,
+          "warmup": 3,
+          "measured": 24,
+          "median_ms": 1.907,
+          "p95_ms": 2.136,
+          "min_ms": 0.307,
+          "max_ms": 7.768,
+          "model_calls_dispatched": 12,
+          "sqlite_pool_connections": 1
+        },
+        "quality_priority_pooled": {
+          "profile": "QUALITY_PRIORITY",
+          "deterministic_social_fast_path": false,
+          "warmup": 3,
+          "measured": 24,
+          "median_ms": 1.927,
+          "p95_ms": 2.099,
+          "min_ms": 0.396,
+          "max_ms": 2.107,
+          "model_calls_dispatched": 20,
+          "sqlite_pool_connections": 1
+        }
+      }
+    },
+    "deterministic_tool_ablation": [
+      {
+        "id": "calc_1",
+        "route_mode": null,
+        "inference_calls": 0,
+        "answer_preview": "3335"
+      },
+      {
+        "id": "date_1",
+        "route_mode": null,
+        "inference_calls": 0,
+        "answer_preview": "There are 2 days between February 28, 2024 and March 1, 2024."
+      },
+      {
+        "id": "count_1",
+        "route_mode": null,
+        "inference_calls": 0,
+        "answer_preview": "Unable to reach Ollama at http://localhost:11434. Please make sure the Ollama service is running and"
+      },
+      {
+        "id": "mem_cmd_1",
+        "route_mode": null,
+        "inference_calls": 0,
+        "answer_preview": "Unable to reach Ollama at http://localhost:11434. Please make sure the Ollama service is running and"
+      }
+    ]
+  },
+  "human_eval_packet": {
+    "paired_cases_count": 27,
+    "status": "UNGRADED_PENDING_HUMAN_REVIEW"
+  }
+}

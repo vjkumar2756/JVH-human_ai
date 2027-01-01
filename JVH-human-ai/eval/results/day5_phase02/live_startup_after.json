@@ -1,0 +1,12 @@
+{
+  "answer": "Thoda samajh mein nahi aaya hai kya tumhare liye real problem hai—lekin ek baat to clear hai, tension aur uncertainty tumhe rok raha hai. Tumhare sochne ka tareqa theek hai: stable jobs ke log earn kar rahe hain, lekin tumhara path alag hai. Real problem yeh hai ki tumko future mein kuch bhi nahi pata—kiya success ho jayega, kiya na ho jayega, aur agar na ho jaye to kya aage ka plan hai.\n\nTumhare liye practical step yeh hoga: ek realistic timeline banao. Kahan tak tumne progress kiya hai? Kahan par ruk gaya hai? Aur uss problem ko solve karne ke liye konse steps lagenge? Tumhare soch mein, kis baat se tumko sabse zyada fear hai—failure ka risk ya time aur resources ka waste?\n\nTumhare question me ek hidden part bhi hai: \"Agar yeh fail jaye to?\" Iska answer nahi de sakte hum lekin tum apne aap ko prepare karo. Kuch plan banao, jo failure ke baad bhi useful ho sake—like alternate income source ya skills development.\n\nTumhare liye real problem hai: uncertainty aur lack of clear roadmap. Tumhare soch mein clarity lao, step by step.",
+  "latency_ms": 116763.0,
+  "route_mode": "advice",
+  "secondary_intents": [
+    "multi_turn_synthesis"
+  ],
+  "language": "hinglish",
+  "prompt_tokens": 610,
+  "eval_tokens": 311,
+  "extra_calls": 0
+}

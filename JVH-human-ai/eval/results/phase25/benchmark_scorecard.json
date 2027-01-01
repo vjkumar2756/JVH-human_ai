@@ -1,0 +1,96 @@
+{
+  "phase": "25",
+  "frozen_model": "qwen3:14b (bdbd181c33f2, Q4_K_M)",
+  "metrics": [
+    {
+      "capability": "Validation Set Objective Pass Rate (qwen3:14b)",
+      "baseline_system_a": "13/15 (86.7%)",
+      "jvh_system_e": "11/13 (84.6%, 2 BLOCKED by missing faiss)",
+      "absolute_change": "-2.1 pp (graded), unequal denominator (15 vs 13)",
+      "sample_count": 15,
+      "grading_method": "Deterministic hybrid_v2 grader",
+      "status": "INCONCLUSIVE",
+      "limitation": "2 RAG-applicable cases blocked by missing faiss-cpu in system Python; VAL-HNG-01 timed out at 90s; VAL-MPR-01 misrouted to casual."
+    },
+    {
+      "capability": "Locked Held-Out Objective Pass Rate (qwen3:14b)",
+      "baseline_system_a": "15/15 (100.0%)",
+      "jvh_system_e": "12/14 (85.7%, 1 BLOCKED by missing faiss)",
+      "absolute_change": "-14.3 pp (graded), unequal denominator (15 vs 14)",
+      "sample_count": 15,
+      "grading_method": "Deterministic hybrid_v2 grader",
+      "status": "VERIFIED_REGRESSION",
+      "limitation": "LH1-TOP-01 hit 90s timeout due to num_predict=384 on CPU; LH1-HI-01 triggered English fallback after validator failure."
+    },
+    {
+      "capability": "Validation Set Mean Turn Latency (qwen3:14b)",
+      "baseline_system_a": "27946.0 ms (15 LLM calls)",
+      "jvh_system_e": "19010.8 ms (10 LLM calls)",
+      "absolute_change": "-8935.2 ms (-32.0%)",
+      "sample_count": 15,
+      "grading_method": "Wall-clock ms",
+      "status": "VERIFIED_IMPROVEMENT",
+      "limitation": "Deterministic tools (VAL-MTH-01/02, VAL-INS-01) avoided 3 LLM calls; 2 calls blocked by missing faiss."
+    },
+    {
+      "capability": "Locked Held-Out Mean Turn Latency (qwen3:14b)",
+      "baseline_system_a": "22993.3 ms (15 LLM calls)",
+      "jvh_system_e": "19616.0 ms (14 LLM calls)",
+      "absolute_change": "-3377.3 ms (-14.7%)",
+      "sample_count": 15,
+      "grading_method": "Wall-clock ms",
+      "status": "VERIFIED_IMPROVEMENT",
+      "limitation": "LH1-MTH-01 solved deterministically in 27.5 ms vs 18,897.6 ms."
+    },
+    {
+      "capability": "Emotional Intelligence (VAL-EMO-01 unsolicited advice guard)",
+      "baseline_system_a": "0/1 PASS (FAIL: unsolicited_advice)",
+      "jvh_system_e": "1/1 PASS (emotional_listen validator retry)",
+      "absolute_change": "+100.0 pp (n=1)",
+      "sample_count": 1,
+      "grading_method": "Deterministic hybrid_v2 grader",
+      "status": "VERIFIED_IMPROVEMENT",
+      "limitation": "Small n=1 in validation; broader emotional naturalness requires human eval."
+    },
+    {
+      "capability": "Multi-Hop Retrieval Full Recall@5 (Phase 20 vs Phase 19)",
+      "baseline_system_a": "0.3889 (Exp_A Phase 19 baseline, n=18)",
+      "jvh_system_e": "1.000 (Exp_D Phase 20, n=18, 0 extra LLM calls)",
+      "absolute_change": "+0.6111 (+61.11 pp)",
+      "sample_count": 18,
+      "grading_method": "Deterministic retrieval Recall@5",
+      "status": "VERIFIED_IMPROVEMENT",
+      "limitation": "Synthetic Phase 20 multi-hop fixture; official LoCoMo locomo10.json absent locally."
+    },
+    {
+      "capability": "Foreground Non-LLM Overhead (Phase 24 vs Phase 23)",
+      "baseline_system_a": "22.341 ms median (Phase 23)",
+      "jvh_system_e": "2.024 ms median (BALANCED pooled, n=24)",
+      "absolute_change": "-20.317 ms (-90.9%)",
+      "sample_count": 24,
+      "grading_method": "Fake-model pipeline timing",
+      "status": "VERIFIED_IMPROVEMENT",
+      "limitation": "Fake-model overhead only; live LLM decode remains 3.4-3.6 tok/s on CPU."
+    },
+    {
+      "capability": "Privacy, Isolation, Consent & Deletion Invariants",
+      "baseline_system_a": "No memory/isolation architecture (N/A)",
+      "jvh_system_e": "11/11 adversarial invariants PASS (0 DB/WAL/obs/dispatch leaks)",
+      "absolute_change": "11/11 PASS",
+      "sample_count": 11,
+      "grading_method": "Deterministic adversarial probe",
+      "status": "VERIFIED_IMPROVEMENT",
+      "limitation": "Finite synthetic fixtures; does not prove forensic disk erasure."
+    },
+    {
+      "capability": "Blind Human A/B Preference (EN/HI/Hinglish/Writing/Empathy)",
+      "baseline_system_a": "UNGRADED",
+      "jvh_system_e": "UNGRADED (27-pair blinded packet generated)",
+      "absolute_change": "N/A",
+      "sample_count": 27,
+      "grading_method": "Human 1-5 rubric + A/B/Tie",
+      "status": "UNGRADED",
+      "limitation": "No qualified human evaluators available in this session."
+    }
+  ]
+}

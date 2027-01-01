@@ -651,6 +651,7 @@ def run_eval(mode: str, split: str, out_path: Path) -> None:
         "avg_latency_ms": avg_lat,
         "transition_pass": f"{trans_pass}/{len(BOOK_TRANSITION_TURNS)}",
         "retrieval_count": sum(1 for r in results if r["used_retrieval"]),
+        "observability_summary": pipe.observability_summary() if "pipe" in locals() else None,
     }
 
     payload = {

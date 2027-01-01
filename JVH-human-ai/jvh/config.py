@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 import os
 from pathlib import Path
+import time
 from typing import Any
 from urllib.parse import urlparse
 
@@ -14,7 +15,7 @@ CONVERSATIONS_DIR = PROJECT_ROOT / "conversations"
 
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
 MODEL_NAME = os.environ.get("JVH_MODEL", "qwen3:14b")
-REQUEST_TIMEOUT_S = float(os.environ.get("JVH_TIMEOUT_S", "90.0"))
+REQUEST_TIMEOUT_S = float(os.environ.get("JVH_TIMEOUT_S", "180.0"))
 KEEP_ALIVE = os.environ.get("JVH_KEEP_ALIVE", "5m")
 
 NUM_CTX = int(os.environ.get("JVH_NUM_CTX", "4096"))
@@ -103,6 +104,12 @@ class RuntimeConfig:
     top_k: int | None = TOP_K
     think_default: bool = THINK_DEFAULT
     enable_selective_thinking: bool = False
+    num_thread: int | None = None
+    num_batch: int | None = None
+    profile_name: str = "BALANCED"
+    deterministic_social_fast_path: bool = False
+    resource_adaptation_enabled: bool = True
+    cache_max_entries: int = 256
     min_free_ram_mb: float = MIN_FREE_RAM_MB
     mode_budgets: dict[str, tuple[int, float]] = field(default_factory=lambda: dict(MODE_BUDGETS))
 
@@ -110,9 +117,15 @@ class RuntimeConfig:
         return {
             "ollama_host": self.ollama_host,
             "model": self.model_name,
+            "profile_name": self.profile_name,
             "num_ctx": self.num_ctx,
+            "num_thread": self.num_thread,
+            "num_batch": self.num_batch,
             "think_default": self.think_default,
             "enable_selective_thinking": self.enable_selective_thinking,
+            "deterministic_social_fast_path": self.deterministic_social_fast_path,
+            "resource_adaptation_enabled": self.resource_adaptation_enabled,
+            "cache_max_entries": self.cache_max_entries,
             "repeat_penalty": self.repeat_penalty,
             "repeat_last_n": self.repeat_last_n,
             "top_p": self.top_p,
@@ -120,6 +133,110 @@ class RuntimeConfig:
             "keep_alive": self.keep_alive,
             "request_timeout_s": self.request_timeout_s,
         }
+
+
+# Documented Ollama option support status verified against Ollama 0.40.26
+SUPPORTED_OLLAMA_OPTIONS: dict[str, str] = {
+    "num_thread": "SUPPORTED",
+    "num_ctx": "SUPPORTED",
+    "num_batch": "SUPPORTED",
+    "num_predict": "SUPPORTED",
+    "keep_alive": "SUPPORTED",
+    "repeat_penalty": "SUPPORTED",
+    "repeat_last_n": "SUPPORTED",
+    "think": "SUPPORTED",
+    "kv_cache_type": "UNVERIFIED_SERVER_ENV_ONLY",
+    "flash_attention": "UNVERIFIED_SERVER_ENV_ONLY",
+}
+
+_LOW_LATENCY_BUDGETS: dict[str, tuple[int, float]] = {
+    **MODE_BUDGETS,
+    "casual": (160, 0.45),
+    "general_knowledge": (280, 0.25),
+    "advice": (280, 0.35),
+    "technical": (384, 0.2),
+}
+
+RUNTIME_PROFILES: dict[str, dict[str, Any]] = {
+    "BALANCED": {
+        "num_ctx": 4096,
+        "num_thread": None,
+        "keep_alive": "5m",
+        "deterministic_social_fast_path": False,
+        "resource_adaptation_enabled": True,
+        "cache_max_entries": 256,
+        "mode_budgets": dict(MODE_BUDGETS),
+        "description": "Default balanced profile: 4096 ctx, Ollama auto P-core threads, 5m residency, safe deterministic social fast-path.",
+    },
+    "LOW_MEMORY": {
+        "num_ctx": 2048,
+        "num_thread": 8,
+        "keep_alive": "2m",
+        "deterministic_social_fast_path": True,
+        "resource_adaptation_enabled": True,
+        "cache_max_entries": 128,
+        "mode_budgets": dict(_LOW_LATENCY_BUDGETS),
+        "description": "Low-RAM profile: 2048 ctx (saves ~344 MiB KV/model overhead vs 4096), 8 P-core threads, 2m residency, bounded cache.",
+    },
+    "LOW_LATENCY": {
+        "num_ctx": 3072,
+        "num_thread": 8,
+        "keep_alive": "10m",
+        "deterministic_social_fast_path": True,
+        "resource_adaptation_enabled": True,
+        "cache_max_entries": 512,
+        "mode_budgets": dict(_LOW_LATENCY_BUDGETS),
+        "description": "Low-latency profile: 3072 ctx, 8 P-core threads, 10m residency, tighter output budgets to curb 3.5 tok/s decode tail.",
+    },
+    "QUALITY_PRIORITY": {
+        "num_ctx": 4096,
+        "num_thread": 8,
+        "keep_alive": "5m",
+        "deterministic_social_fast_path": False,
+        "resource_adaptation_enabled": True,
+        "cache_max_entries": 256,
+        "mode_budgets": dict(MODE_BUDGETS),
+        "description": "Quality-priority profile: 4096 ctx, full output budgets, model-backed social replies.",
+    },
+}
+
+
+def get_runtime_profile(profile_name: str | None = None) -> RuntimeConfig:
+    """Return an authoritative RuntimeConfig for a named Phase 24 profile."""
+    key = (profile_name or os.environ.get("JVH_PROFILE") or "BALANCED").strip().upper()
+    if key not in RUNTIME_PROFILES:
+        raise RuntimeConfigError(
+            f"Unknown runtime profile '{key}'. Expected one of: {sorted(RUNTIME_PROFILES)}."
+        )
+    spec = RUNTIME_PROFILES[key]
+    top_p_env = os.environ.get("JVH_TOP_P")
+    top_k_env = os.environ.get("JVH_TOP_K")
+    nt_env = os.environ.get("JVH_NUM_THREAD")
+    nb_env = os.environ.get("JVH_NUM_BATCH")
+    return RuntimeConfig(
+        ollama_host=os.environ.get("OLLAMA_HOST", OLLAMA_HOST),
+        model_name=os.environ.get("JVH_MODEL", MODEL_NAME),
+        request_timeout_s=float(os.environ.get("JVH_TIMEOUT_S", str(REQUEST_TIMEOUT_S))),
+        keep_alive=os.environ.get("JVH_KEEP_ALIVE", str(spec["keep_alive"])),
+        num_ctx=int(os.environ.get("JVH_NUM_CTX", str(spec["num_ctx"]))),
+        num_thread=int(nt_env) if nt_env else spec["num_thread"],
+        num_batch=int(nb_env) if nb_env else None,
+        profile_name=key,
+        deterministic_social_fast_path=_parse_bool_env(
+            "JVH_FAST_SOCIAL", bool(spec["deterministic_social_fast_path"])
+        ),
+        resource_adaptation_enabled=_parse_bool_env(
+            "JVH_RESOURCE_ADAPT", bool(spec["resource_adaptation_enabled"])
+        ),
+        cache_max_entries=int(spec["cache_max_entries"]),
+        repeat_penalty=float(os.environ.get("JVH_REPEAT_PENALTY", str(REPEAT_PENALTY))),
+        repeat_last_n=int(os.environ.get("JVH_REPEAT_LAST_N", str(REPEAT_LAST_N))),
+        top_p=float(top_p_env) if top_p_env else TOP_P,
+        top_k=int(top_k_env) if top_k_env else TOP_K,
+        think_default=_parse_bool_env("JVH_THINK", THINK_DEFAULT),
+        enable_selective_thinking=_parse_bool_env("JVH_SELECTIVE_THINK", False),
+        mode_budgets=dict(spec["mode_budgets"]),
+    )
 
 
 def _parse_bool_env(name: str, default: bool = False) -> bool:
@@ -138,21 +255,55 @@ def _parse_bool_env(name: str, default: bool = False) -> bool:
 
 def get_runtime_config() -> RuntimeConfig:
     """Load the authoritative RuntimeConfig from environment variables with safe defaults."""
-    top_p_env = os.environ.get("JVH_TOP_P")
-    top_k_env = os.environ.get("JVH_TOP_K")
-    return RuntimeConfig(
-        ollama_host=os.environ.get("OLLAMA_HOST", OLLAMA_HOST),
-        model_name=os.environ.get("JVH_MODEL", MODEL_NAME),
-        request_timeout_s=float(os.environ.get("JVH_TIMEOUT_S", str(REQUEST_TIMEOUT_S))),
-        keep_alive=os.environ.get("JVH_KEEP_ALIVE", KEEP_ALIVE),
-        num_ctx=int(os.environ.get("JVH_NUM_CTX", str(NUM_CTX))),
-        repeat_penalty=float(os.environ.get("JVH_REPEAT_PENALTY", str(REPEAT_PENALTY))),
-        repeat_last_n=int(os.environ.get("JVH_REPEAT_LAST_N", str(REPEAT_LAST_N))),
-        top_p=float(top_p_env) if top_p_env else TOP_P,
-        top_k=int(top_k_env) if top_k_env else TOP_K,
-        think_default=_parse_bool_env("JVH_THINK", THINK_DEFAULT),
-        enable_selective_thinking=_parse_bool_env("JVH_SELECTIVE_THINK", False),
-    )
+    return get_runtime_profile(os.environ.get("JVH_PROFILE", "BALANCED"))
+
+
+_MEMINFO_CACHE: tuple[float, dict[str, float]] = (0.0, {})
+
+
+def read_host_memory_mb(*, max_age_s: float = 1.0) -> dict[str, float]:
+    """Read MemTotal/MemAvailable/SwapTotal/SwapUsed in MiB with 1s bounded caching."""
+    global _MEMINFO_CACHE
+    now = time.monotonic()
+    ts, cached = _MEMINFO_CACHE
+    if cached and (now - ts) < max_age_s:
+        return dict(cached)
+    out: dict[str, float] = {}
+    try:
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+            for key in ("MemTotal", "MemAvailable", "SwapTotal", "SwapFree"):
+                if line.startswith(f"{key}:"):
+                    out[key] = round(int(line.split()[1]) / 1024.0, 2)
+        if "SwapTotal" in out and "SwapFree" in out:
+            out["SwapUsed"] = round(max(0.0, out["SwapTotal"] - out["SwapFree"]), 2)
+    except Exception:
+        pass
+    if out:
+        _MEMINFO_CACHE = (now, out)
+    return dict(out)
+
+
+def assess_resource_pressure(config: RuntimeConfig | None = None) -> dict[str, Any]:
+    """Classify current host RAM/swap pressure into NORMAL, ELEVATED, or CRITICAL."""
+    cfg = config or get_runtime_config()
+    mem = read_host_memory_mb()
+    avail = mem.get("MemAvailable")
+    swap_used = mem.get("SwapUsed", 0.0)
+    if avail is None:
+        return {"level": "UNKNOWN", "mem_available_mb": None, "swap_used_mb": None, "defer_background": False, "evict_caches": False}
+    if avail < max(768.0, cfg.min_free_ram_mb * 0.5) or swap_used > 1536.0:
+        level = "CRITICAL"
+    elif avail < cfg.min_free_ram_mb or swap_used > 768.0:
+        level = "ELEVATED"
+    else:
+        level = "NORMAL"
+    return {
+        "level": level,
+        "mem_available_mb": avail,
+        "swap_used_mb": swap_used,
+        "defer_background": bool(cfg.resource_adaptation_enabled and level in ("ELEVATED", "CRITICAL")),
+        "evict_caches": bool(cfg.resource_adaptation_enabled and level == "CRITICAL"),
+    }
 
 
 def validate_ollama_host(host: str) -> str | None:
@@ -209,6 +360,12 @@ def validate_runtime_config(
     if config.top_k is not None and config.top_k < 1:
         errors.append(f"top_k={config.top_k} must be >= 1.")
 
+    if config.num_thread is not None and config.num_thread < 1:
+        errors.append(f"num_thread={config.num_thread} must be >= 1.")
+
+    if config.num_batch is not None and config.num_batch < 1:
+        errors.append(f"num_batch={config.num_batch} must be >= 1.")
+
     if caps is not None:
         if not caps.installed:
             errors.append(
@@ -263,6 +420,10 @@ def build_chat_options(
         opts["top_p"] = config.top_p
     if config.top_k is not None:
         opts["top_k"] = config.top_k
+    if config.num_thread is not None:
+        opts["num_thread"] = config.num_thread
+    if config.num_batch is not None:
+        opts["num_batch"] = config.num_batch
     return opts
 
 

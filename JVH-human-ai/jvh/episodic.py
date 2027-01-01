@@ -1236,6 +1236,57 @@ class DerivedEpisodicIndex:
         with self._lock:
             return self._corrupted
 
+    def invalidate_scope(
+        self,
+        user_id: str,
+        profile_id: str,
+        *,
+        project_id: str = "",
+        doc_id: str = "",
+    ) -> int:
+        """Invalidate cached episodic derived entries for `(user_id, profile_id)` scope."""
+        owner = (user_id.strip(), profile_id.strip())
+        proj = (project_id or "").strip()
+        did = (doc_id or "").strip()
+        removed = 0
+        with self._lock:
+            if not proj and not did:
+                before = len(self._events) + len(self._episodes) + len(self._observations)
+                self._events = {k: v for k, v in self._events.items() if (k[0], k[1]) != owner}
+                self._episodes = {k: v for k, v in self._episodes.items() if (k[0], k[1]) != owner}
+                self._observations = {k: v for k, v in self._observations.items() if (k[0], k[1]) != owner}
+                removed = before - (len(self._events) + len(self._episodes) + len(self._observations))
+            else:
+                def _keep(k, v) -> bool:
+                    if (k[0], k[1]) != owner:
+                        return True
+                    if proj and getattr(v, "project_id", "") != proj:
+                        return True
+                    if did and getattr(v, "doc_id", "") != did:
+                        return True
+                    return False
+
+                before = len(self._events) + len(self._episodes) + len(self._observations)
+                self._events = {k: v for k, v in self._events.items() if _keep(k, v)}
+                self._episodes = {k: v for k, v in self._episodes.items() if _keep(k, v)}
+                self._observations = {k: v for k, v in self._observations.items() if _keep(k, v)}
+                removed = before - (len(self._events) + len(self._episodes) + len(self._observations))
+        return removed
+
+    def evict_to_max(self, max_entries: int) -> int:
+        """Evict oldest episodic cache entries above `max_entries` under memory pressure."""
+        if max_entries < 0:
+            max_entries = 0
+        removed = 0
+        with self._lock:
+            for d in (self._events, self._episodes, self._observations):
+                excess = len(d) - max_entries
+                if excess > 0:
+                    for k in list(d.keys())[:excess]:
+                        del d[k]
+                        removed += 1
+        return removed
+
     def _on_deletion(self, req: DeletionRequest, ephemeral_tokens: tuple[str, ...] = ()) -> None:
         """Purge all derived episodic entries for deleted scope and bump epoch."""
         owner = (req.user_id.strip(), req.profile_id.strip())

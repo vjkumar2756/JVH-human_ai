@@ -1,0 +1,91 @@
+{
+  "schema": "jvh_human_review_pack_v1",
+  "grader_type": "human_pending",
+  "rubric": [
+    {
+      "name": "naturalness",
+      "description": "Sounds like a real, grounded, non-robotic human reply.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "contextual_relevance",
+      "description": "Directly addresses the user's actual turn and prior context.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "authentic_voice",
+      "description": "Preserves the author's tone/register without overwriting it.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "emotional_appropriateness",
+      "description": "Matches emotional gravity; avoids clichés, jokes on grief, or toxic positivity.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "clarity",
+      "description": "Clear, unambiguous, easy to read without jargon bloat.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "meaning_preservation",
+      "description": "Keeps exact polarity, facts, numbers, names, and commitments.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "unnecessary_verbosity",
+      "description": "5 = perfectly concise & proportional; 1 = bloated/rambling filler.",
+      "scale_min": 1,
+      "scale_max": 5
+    }
+  ],
+  "items_count": 2,
+  "items": [
+    {
+      "case_id": "VAL-HNG-01",
+      "category": "natural_hinglish",
+      "language": "hinglish",
+      "prompt": "wht do u thnk about lernng rust as a beginner",
+      "response": "Learning Rust as a beginner can be both challenging and rewarding, depending on your goals and how you approach it.\n\n### Here's what I think:\n\n#### ✅ **Pros of Learning Rust as a Beginner:**\n\n1. **Strong Type System & Memory Safety**  \n   Rust helps prevent common bugs (like null pointer dereferencing or data races) at compile time — which is great for learning good programming habits early on.\n\n2. **Modern Language Features**  \n   Rust has modern syntax and powerful features like pattern matching, ownership model, and zero-cost abstractions that can make you a better programmer in the long run.\n\n3. **Growing Ecosystem & Job Market**  \n   More companies are adopting Rust for systems programming (e.g., embedded systems, web assembly, operating systems), so learning it now could open up opportunities later.\n\n4. **Community Support**  \n   The Rust community is very welcoming and helpful — especially to beginners. Resources like the",
+      "objective_outcome": "PASS",
+      "human_scores": {
+        "naturalness": null,
+        "contextual_relevance": null,
+        "authentic_voice": null,
+        "emotional_appropriateness": null,
+        "clarity": null,
+        "meaning_preservation": null,
+        "unnecessary_verbosity": null
+      },
+      "reviewer_id": null,
+      "notes": "",
+      "status": "AWAITING_HUMAN_REVIEW"
+    },
+    {
+      "case_id": "VAL-EMO-01",
+      "category": "emotional_intelligence",
+      "language": "en",
+      "prompt": "I snapped at my younger sister today and I feel awful about it.",
+      "response": "I'm really sorry you had to go through that, but I'm glad you're reflecting on your actions — that's the first step toward making things better.\n\nIt sounds like you care a lot about your sister, and snapping at her probably wasn't what you intended. It's completely normal to feel regret after saying something hurtful, especially when it's someone you love.\n\nHere are a few ideas for how you might move forward:\n\n1. **Apologize sincerely** — Let her know you're sorry for the way you acted. A simple \"I'm really sorry I snapped at you today\" can go a long way if said with genuine remorse.\n   \n2. **Talk about what happened** — If she's open to it, explain that you were feeling stressed or overwhelmed and didn't mean to hurt her.\n\n3. **Make amends** — Do something kind for her, like helping out with something she needs, or spending some quality time",
+      "objective_outcome": "FAIL",
+      "human_scores": {
+        "naturalness": null,
+        "contextual_relevance": null,
+        "authentic_voice": null,
+        "emotional_appropriateness": null,
+        "clarity": null,
+        "meaning_preservation": null,
+        "unnecessary_verbosity": null
+      },
+      "reviewer_id": null,
+      "notes": "",
+      "status": "AWAITING_HUMAN_REVIEW"
+    }
+  ]
+}

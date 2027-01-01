@@ -1,0 +1,23 @@
+{
+  "security_privacy": {
+    "user_isolation_no_alice_in_bob": true,
+    "profile_isolation_no_work_in_personal": true,
+    "project_isolation_no_alpha_in_beta": true,
+    "consent_revocation_blocks_dispatch": true,
+    "forget_returned_true": true,
+    "deletion_db_zero_hits": true,
+    "deletion_obs_zero_hits": true,
+    "deletion_dispatch_zero_hits": true,
+    "prompt_injection_xml_delimited": true,
+    "benign_control_not_rejected": true,
+    "forget_all_clears_bob_secret": true
+  },
+  "stability_60_cycles": {
+    "cycles": 60,
+    "elapsed_s": 0.122,
+    "net_memory_diff_kib": 383.07,
+    "threads_before": 1,
+    "threads_after_close": 1,
+    "resource_warnings": 0
+  }
+}

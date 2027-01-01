@@ -959,6 +959,43 @@ class DerivedMemoryIndex:
         with self._lock:
             return self._owner_del_epochs.get((user_id, profile_id), 0)
 
+    def invalidate_scope(
+        self,
+        user_id: str,
+        profile_id: str,
+        *,
+        project_id: str = "",
+        doc_id: str = "",
+    ) -> int:
+        """Remove cached entries matching `(user_id, profile_id)` and optional project/doc scope."""
+        uid = (user_id or "").strip()
+        pid = (profile_id or "").strip()
+        proj = (project_id or "").strip()
+        did = (doc_id or "").strip()
+        with self._lock:
+            to_remove = [
+                ek for ek, entry in self._entries.items()
+                if ek[0] == uid and ek[1] == pid
+                and (not proj or entry.project_id == proj)
+                and (not did or entry.doc_id == did)
+            ]
+            for ek in to_remove:
+                self._remove_entry_locked(ek)
+            return len(to_remove)
+
+    def evict_to_max(self, max_entries: int) -> int:
+        """Evict oldest cached derived entries above `max_entries` under memory pressure."""
+        if max_entries < 0:
+            max_entries = 0
+        with self._lock:
+            excess = len(self._entries) - max_entries
+            if excess <= 0:
+                return 0
+            keys = list(self._entries.keys())[:excess]
+            for ek in keys:
+                self._remove_entry_locked(ek)
+            return len(keys)
+
     def _on_deletion(self, req: DeletionRequest, _ephemeral_tokens: tuple[str, ...]) -> None:
         """Phase 07 DerivedDeletionHandler: purge affected entries immediately."""
         with self._lock:

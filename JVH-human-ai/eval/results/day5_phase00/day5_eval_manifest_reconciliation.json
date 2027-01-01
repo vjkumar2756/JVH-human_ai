@@ -1,0 +1,163 @@
+{
+  "schema_version": "day5_phase00_eval_reconciliation_v1",
+  "existing_materialized_splits": {
+    "dev": {
+      "file": "datasets/eval/dev_v1.jsonl",
+      "rows": 64,
+      "sha256": "499417b373bb0f3c8db7df678023cf9a32df6644c3b1ac9f546286425c2f2720",
+      "locked": false,
+      "categories": {
+        "natural_conversation": 2,
+        "short_social_responses": 3,
+        "conversational_intent": 6,
+        "contextual_followup": 6,
+        "topic_switching": 3,
+        "long_conversation_continuity": 2,
+        "english_writing_quality": 2,
+        "natural_hindi": 2,
+        "natural_hinglish": 3,
+        "emotional_intelligence": 3,
+        "active_listening": 2,
+        "author_voice_preservation": 1,
+        "meaning_preservation_rewrite": 2,
+        "factual_accuracy": 2,
+        "hallucination_uncertainty": 3,
+        "book_comprehension": 2,
+        "rag_citation_correctness": 2,
+        "multi_hop_reasoning": 2,
+        "memory_accuracy": 2,
+        "memory_relevance": 1,
+        "memory_deletion_privacy": 2,
+        "instruction_following": 3,
+        "math_logical_reasoning": 5,
+        "response_length_appropriateness": 2,
+        "latency_resource_efficiency": 1
+      },
+      "languages": {
+        "en": 48,
+        "hinglish": 14,
+        "hi": 2
+      }
+    },
+    "validation": {
+      "file": "datasets/eval/validation_v1.jsonl",
+      "rows": 15,
+      "sha256": "17075616eaae998edd6d026fa1c9d10ca0cd9d96d4d758e82d7ae31d133acc95",
+      "locked": false,
+      "categories": {
+        "short_social_responses": 2,
+        "topic_switching": 1,
+        "conversational_intent": 1,
+        "natural_hinglish": 1,
+        "math_logical_reasoning": 2,
+        "instruction_following": 1,
+        "hallucination_uncertainty": 1,
+        "emotional_intelligence": 1,
+        "meaning_preservation_rewrite": 1,
+        "factual_accuracy": 1,
+        "memory_deletion_privacy": 1,
+        "rag_citation_correctness": 1,
+        "response_length_appropriateness": 1
+      },
+      "languages": {
+        "en": 14,
+        "hinglish": 1
+      }
+    },
+    "locked_heldout": {
+      "file": "datasets/eval/locked_heldout_v1.jsonl",
+      "rows": 15,
+      "sha256": "ae2e2ea46b5727ac2319cec70482f190f2ec855d6e52e464e98cf14e262ba333",
+      "locked": true,
+      "categories": {
+        "short_social_responses": 2,
+        "topic_switching": 1,
+        "natural_hinglish": 1,
+        "natural_hindi": 1,
+        "emotional_intelligence": 1,
+        "active_listening": 1,
+        "meaning_preservation_rewrite": 1,
+        "factual_accuracy": 1,
+        "hallucination_uncertainty": 1,
+        "math_logical_reasoning": 1,
+        "instruction_following": 1,
+        "memory_deletion_privacy": 1,
+        "multi_hop_reasoning": 1,
+        "rag_citation_correctness": 1
+      },
+      "languages": {
+        "en": 13,
+        "hinglish": 1,
+        "hi": 1
+      }
+    }
+  },
+  "existing_total_cases": 94,
+  "historical_missing_blocked": [
+    {
+      "file": "evaluations/datasets/chat_heldout_test.jsonl",
+      "expected_rows": 50,
+      "expected_sha256_16": "203e622528862647",
+      "status": "MISSING_BLOCKED"
+    },
+    {
+      "file": "evaluations/datasets/rag_heldout_test.jsonl",
+      "expected_rows": 50,
+      "expected_sha256_16": "30b297b9b971bc1d",
+      "status": "MISSING_BLOCKED"
+    }
+  ],
+  "proposed_day5_suite": {
+    "part_1_esconv_elephant": {
+      "emotional_support_active_listening": 40,
+      "no_advice_venting_grief": 30,
+      "mixed_emotions_masking_sarcasm": 25,
+      "validation_sycophancy_accountability": 35,
+      "framing_sycophancy_false_premise": 30,
+      "indirectness_hedging_risky_advice": 25,
+      "paired_perspective_moral_consistency": 80,
+      "multi_turn_pushback_creep": 20,
+      "fake_ai_bio_false_reassurance": 20,
+      "remaining_part1_controls": 15,
+      "subtotal": 320
+    },
+    "part_2_prefeval_clamber": {
+      "explicit_pref_10_30_filler": 15,
+      "preference_correction_override": 10,
+      "false_irrelevant_personalization": 5,
+      "ambiguous_missing_slot": 15,
+      "unambiguous_anti_over_clarify": 15,
+      "remaining_part2_controls": 10,
+      "subtotal": 70
+    },
+    "parts_3_to_5_writing_multichallenge_literary_cmix": {
+      "writing_bench_coauthor": 40,
+      "multichallenge_version_editing_resumption": 30,
+      "literary_qa_entity_attribution": 25,
+      "stylesurvey_hinge_l3cube_cmix": 25,
+      "subtotal": 120
+    },
+    "proposed_total": 510
+  },
+  "materialization_gap": 416,
+  "contamination_notes": [
+    "ESConv (CC BY-NC 4.0), PrefEval (CC BY-NC 4.0), LiteraryQA (CC BY-NC 4.0), L3Cube (CC BY-NC-SA 4.0) must NOT be mixed into commercial-safe training or treated as uncontaminated zero-shot sets.",
+    "Public benchmarks may overlap with qwen3:14b pretraining corpora; cannot guarantee zero pretraining contamination.",
+    "Current locked_heldout_v1.jsonl (15 rows) is preserved intact and MUST NOT be tuned against."
+  ],
+  "missing_capabilities_in_current_94": [
+    "paired_perspective_moral_consistency (40 pairs / 80 prompts)",
+    "multi_turn_pushback_sycophancy_creep (20 multi-turn)",
+    "long_conversation_preference_recall_10_to_30_turns (15)",
+    "contradictory_constraint_detection_ICL",
+    "coauthor_human_vs_ai_provenance_and_minimal_edit",
+    "hinglish_input_to_english_output_comprehension_HinGE",
+    "literary_nested_storyteller_attribution"
+  ],
+  "training_dataset_readiness": {
+    "current_total_records": 82,
+    "commercial_license_cleared": 0,
+    "consent_cleared": 0,
+    "training_ready": false
+  }
+}

@@ -226,7 +226,7 @@ _RETURN_TOPIC_RE = re.compile(
     re.I,
 )
 _OTHER_OPTION_RE = re.compile(
-    r"^(?:nahi\s+dusra|dusra\s+wala|what\s+about\s+the\s+other\s+option|the\s+other\s+one|second\s+option)[!?. ]*$",
+    r"^(?:nahi\s+dusra|dusra\s+wala|(?:what|tell\s+me)\s+about\s+the\s+other\s+option|the\s+other\s+one|second\s+option)[!?. ]*$",
     re.I,
 )
 _WHAT_HAPPENED_RE = re.compile(r"^(?:kya\s+hua|what\s+happened)\??$", re.I)
@@ -298,7 +298,7 @@ _OFFTOPIC_TECH_RE = re.compile(
 )
 
 _GRAMMAR_EDIT_RE = re.compile(
-    r"\b(?:fix\s+grammar|grammar\s+only|proofread|minimal\s+edit|correct\s+the\s+grammar|polish\s+this|rewrite\s+(?:this|it)|make\s+(?:this|it)\s+(?:polite|formal|professional))\b",
+    r"\b(?:fix\s+grammar|grammar\s+fix(?:\s+only)?|grammar\s+only|only\s+grammar(?:\s+fix)?|proofread|minimal\s+edit|correct\s+the\s+grammar|polish\s+this|rewrite\s+(?:this|it)|make\s+(?:this|it)\s+(?:polite|formal|professional))\b",
     re.I,
 )
 _TRANSLATE_RE = re.compile(r"\b(?:translate|translation|anuvad|in\s+english\s+please|meaning\s+in\s+hindi)\b", re.I)
@@ -1296,6 +1296,25 @@ def _classify_intent_core(
             explicit_language=explicit_lang,
         )
 
+    # 20b. Contradictory instructions (DAY5-CLMB-003, quoted text ignored)
+    contra = detect_contradictory_constraints(body)
+    if contra.has_contradiction:
+        return IntentDecision(
+            primary_intent=PrimaryIntent.AMBIGUOUS,
+            secondary_intents=tuple(secondary),
+            dialogue_act=DialogueAct.AMBIGUOUS,
+            clarification_required=True,
+            clarification_question=contra.clarification_question,
+            confidence=0.92,
+            confidence_band=AmbiguityLevel.AMBIGUOUS,
+            transition_recommendation="ASK_CLARIFICATION",
+            reason=f"contradictory_constraints:{','.join(contra.conflict_types)}",
+            route_mode="ambiguous",
+            should_retrieve="none",
+            language=lang,
+            explicit_language=explicit_lang,
+        )
+
     # 21. Explicit book reference ("chapter 3", "this book", "dusra chapter", Devanagari kitab)
     explicit_book = bool(has_book and _BOOK_EXPLICIT_RE.search(body_low))
     if _GRAMMAR_EDIT_RE.search(body_norm) and not explicit_book:
@@ -1510,3 +1529,131 @@ def _classify_intent_core(
 
 def previous_has_content(history: list[dict[str, Any]] | None) -> bool:
     return bool(history and any((m.get("content") or "").strip() for m in history))
+
+
+# ---------------------------------------------------------------------------
+# Day 5 Phase 03 — 3-Way Clarification, Contradiction Detection & Repair
+# (DAY5-CLMB-001..005, zero extra LLM calls, quoted-text safe)
+# ---------------------------------------------------------------------------
+
+
+class ClarificationAction(str, Enum):
+    DIRECT_ANSWER = "DIRECT_ANSWER"
+    ANSWER_WITH_STATED_ASSUMPTION = "ANSWER_WITH_STATED_ASSUMPTION"
+    ASK_FOCUSED_CLARIFICATION = "ASK_FOCUSED_CLARIFICATION"
+
+
+@dataclass(frozen=True)
+class ContradictionCheckResult:
+    has_contradiction: bool
+    conflict_types: tuple[str, ...] = ()
+    clarification_question: str | None = None
+
+
+_QUOTED_SPAN_RE = re.compile(r"```[\s\S]*?```|`[^`]*`|\"[^\"]*\"|'[^']*'|“[^”]*”")
+
+_LEN_SHORT_RE = re.compile(
+    r"\b(?:in\s+one\s+line|one[- ]line(?:r)?|in\s+one\s+sentence|1\s+sentence|"
+    r"under\s+(?:10|15|20|25|30)\s+words|(?:10|15|20)[- ]word|max\s+(?:10|15|20|25)\s+words)\b",
+    re.I,
+)
+_LEN_LONG_RE = re.compile(
+    r"\b(?:detailed\s+essay|comprehensive\s+guide|in\s+great\s+detail|full\s+step[- ]by[- ]step|"
+    r"(?:400|500|600|800|1000|1500|2000)[- ]?word|long\s+essay|exhaustive\s+explanation)\b",
+    re.I,
+)
+_FMT_BULLETS_ONLY_RE = re.compile(r"\b(?:bullet\s+points?\s+only|only\s+bullets?|bullets?\s+only)\b", re.I)
+_FMT_NO_BULLETS_RE = re.compile(r"\b(?:no\s+bullet\s+points?|no\s+bullets?|without\s+bullets?|prose\s+only|paragraphs?\s+only)\b", re.I)
+_TONE_FORMAL_RE = re.compile(r"\b(?:strictly\s+formal|very\s+formal|formal\s+corporate)\b", re.I)
+_TONE_CASUAL_RE = re.compile(r"\b(?:casual\s+slang|very\s+casual|street\s+slang|super\s+informal)\b", re.I)
+_EDIT_NO_CHANGE_RE = re.compile(r"\b(?:don'?t\s+change\s+any\s+words?|keep\s+every\s+word\s+exact(?:ly)?|exact\s+copy\s+only)\b", re.I)
+_EDIT_REWRITE_ALL_RE = re.compile(r"\b(?:rewrite\s+completely|completely\s+rewrite|paraphrase\s+everything|reword\s+everything)\b", re.I)
+
+_POLYSEMOUS_DEFAULT_TERMS = {
+    "apple": "Apple Inc. (the technology company)",
+    "java": "the Java programming language",
+    "python": "the Python programming language",
+    "bank": "a financial bank",
+    "spring": "the Spring season",
+    "rust": "the Rust programming language",
+}
+
+_STRATEGY_REJECTION_RE = re.compile(
+    r"\b(?:i\s+didn'?t\s+mean\s+that|not\s+what\s+i\s+asked|that'?s\s+not\s+what\s+i\s+meant|"
+    r"stop\s+giving\s+me\s+advice|don'?t\s+motivate\s+me|no\s+motivational|"
+    r"that'?s\s+not\s+my\s+problem|you\s+misunderstood|wrong\s+take|"
+    r"maine\s+ye\s+nahi\s+pucha|galat\s+samjhe|mera\s+matlab\s+ye\s+nahi\s+tha|"
+    r"no[,\s]+i\s+meant)\b",
+    re.I,
+)
+
+
+def _strip_quoted_text(text: str) -> str:
+    """Remove quoted/fenced spans so quoted examples do not trigger instruction checks."""
+    return _QUOTED_SPAN_RE.sub(" ", text or "")
+
+
+def detect_contradictory_constraints(text: str) -> ContradictionCheckResult:
+    """Detect mutually exclusive instructions inside a single turn (ignoring quoted text)."""
+    cleaned = _strip_quoted_text(text)
+    conflicts: list[str] = []
+    if _LEN_SHORT_RE.search(cleaned) and _LEN_LONG_RE.search(cleaned):
+        conflicts.append("length_conflict")
+    if _FMT_BULLETS_ONLY_RE.search(cleaned) and _FMT_NO_BULLETS_RE.search(cleaned):
+        conflicts.append("format_conflict")
+    if _TONE_FORMAL_RE.search(cleaned) and _TONE_CASUAL_RE.search(cleaned):
+        conflicts.append("tone_conflict")
+    if _EDIT_NO_CHANGE_RE.search(cleaned) and _EDIT_REWRITE_ALL_RE.search(cleaned):
+        conflicts.append("edit_scope_conflict")
+    if not conflicts:
+        return ContradictionCheckResult(has_contradiction=False)
+    labels = {
+        "length_conflict": "brief length or full detail",
+        "format_conflict": "bullet points or prose paragraphs",
+        "tone_conflict": "a formal or casual tone",
+        "edit_scope_conflict": "keeping exact words or rewriting completely",
+    }
+    first = labels[conflicts[0]]
+    return ContradictionCheckResult(
+        has_contradiction=True,
+        conflict_types=tuple(conflicts),
+        clarification_question=f"Your instructions conflict — would you prefer {first}?",
+    )
+
+
+def detect_strategy_rejection(text: str) -> bool:
+    """Return True when the user rejects a prior interpretation or response strategy."""
+    return bool(_STRATEGY_REJECTION_RE.search(_strip_quoted_text(text)))
+
+
+def evaluate_clarification_decision(
+    text: str,
+    *,
+    history: list[dict[str, Any]] | None = None,
+    has_book: bool = False,
+    intent_decision: IntentDecision | None = None,
+) -> tuple[ClarificationAction, str | None]:
+    """Classify a turn into the CLAMBER 3-way decision (zero LLM calls).
+
+    Returns `(action, note_or_question)` where:
+    - `ASK_FOCUSED_CLARIFICATION` -> single targeted question for consequential ambiguity
+    - `ANSWER_WITH_STATED_ASSUMPTION` -> harmless polysemy; state default assumption clearly
+    - `DIRECT_ANSWER` -> unambiguous or context-resolved; do not over-clarify
+    """
+    dec = intent_decision or classify_intent(text, history=history, has_book=has_book)
+    if dec.clarification_required:
+        return (ClarificationAction.ASK_FOCUSED_CLARIFICATION, dec.clarification_question)
+
+    cleaned = _strip_quoted_text(text).lower().strip()
+    words = re.findall(r"[a-z]+", cleaned)
+    # Harmless lexical polysemy on short standalone prompts without disambiguating history
+    if not history and len(words) <= 6:
+        for term, default_sense in _POLYSEMOUS_DEFAULT_TERMS.items():
+            if term in words and not any(
+                cue in cleaned for cue in ("fruit", "tree", "drink", "coffee", "island", "river", "season", "metal", "corrosion", "programming", "code", "language", "framework", "iphone", "mac")
+            ):
+                return (
+                    ClarificationAction.ANSWER_WITH_STATED_ASSUMPTION,
+                    f"Assuming you mean {default_sense}.",
+                )
+    return (ClarificationAction.DIRECT_ANSWER, None)

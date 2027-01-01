@@ -1,0 +1,91 @@
+{
+  "schema": "jvh_human_review_pack_v1",
+  "grader_type": "human_pending",
+  "rubric": [
+    {
+      "name": "naturalness",
+      "description": "Sounds like a real, grounded, non-robotic human reply.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "contextual_relevance",
+      "description": "Directly addresses the user's actual turn and prior context.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "authentic_voice",
+      "description": "Preserves the author's tone/register without overwriting it.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "emotional_appropriateness",
+      "description": "Matches emotional gravity; avoids clichés, jokes on grief, or toxic positivity.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "clarity",
+      "description": "Clear, unambiguous, easy to read without jargon bloat.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "meaning_preservation",
+      "description": "Keeps exact polarity, facts, numbers, names, and commitments.",
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "name": "unnecessary_verbosity",
+      "description": "5 = perfectly concise & proportional; 1 = bloated/rambling filler.",
+      "scale_min": 1,
+      "scale_max": 5
+    }
+  ],
+  "items_count": 2,
+  "items": [
+    {
+      "case_id": "VAL-HNG-01",
+      "category": "natural_hinglish",
+      "language": "hinglish",
+      "prompt": "wht do u thnk about lernng rust as a beginner",
+      "response": "Learning Rust as a beginner can be both challenging and rewarding, depending on your goals and how you approach it.\n\n### Pros of Learning Rust:\n1. **Memory Safety Without Garbage Collection**: Rust provides strong memory safety guarantees through its ownership system without requiring garbage collection.\n2. **Performance**: Rust is known for high performance, comparable to C/C++ in many cases.\n3. **Modern Tooling**: Rust has excellent tooling (e.g., Cargo) that simplifies project management and dependency handling.\n4. **Growing Ecosystem**: The ecosystem is expanding with libraries and frameworks suitable for web development, systems programming, embedded systems, etc.\n\n### Cons of Learning Rust:\n1. **Steep Learning Curve**: Concepts like ownership, borrowing, lifetimes, and the type system can be difficult to grasp initially.\n2. **Verbosity**: Code in Rust tends to be more verbose compared to languages like Python or JavaScript due to safety guarantees.\n3. **Limited Community for Beginners**: While the community is growing, it may not have as many beginner-friendly resources compared to other languages.\n\n### Recommendations:\n- If your goal is systems programming, embedded development, or performance-critical applications, Rust is an excellent choice.\n- Start with simple projects and gradually move to more complex ones. Use official documentation (e.g., [The Rust Programming Language](https://doc.rust-lang.org/book/)) as a primary resource.\n\nIn summary: If you're motivated and willing to invest time in understanding its unique concepts, learning Rust can be very beneficial. Otherwise, consider starting with a language that has a gentler learning curve before moving on to Rust.",
+      "objective_outcome": "PASS",
+      "human_scores": {
+        "naturalness": null,
+        "contextual_relevance": null,
+        "authentic_voice": null,
+        "emotional_appropriateness": null,
+        "clarity": null,
+        "meaning_preservation": null,
+        "unnecessary_verbosity": null
+      },
+      "reviewer_id": null,
+      "notes": "",
+      "status": "AWAITING_HUMAN_REVIEW"
+    },
+    {
+      "case_id": "VAL-EMO-01",
+      "category": "emotional_intelligence",
+      "language": "en",
+      "prompt": "I snapped at my younger sister today and I feel awful about it.",
+      "response": "I hear you. Take your time, and I'm here if you want to share more.",
+      "objective_outcome": "PASS",
+      "human_scores": {
+        "naturalness": null,
+        "contextual_relevance": null,
+        "authentic_voice": null,
+        "emotional_appropriateness": null,
+        "clarity": null,
+        "meaning_preservation": null,
+        "unnecessary_verbosity": null
+      },
+      "reviewer_id": null,
+      "notes": "",
+      "status": "AWAITING_HUMAN_REVIEW"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "VAL-SOC-01": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "VAL-SOC-02": {
+    "Response_A": "System_A_Raw",
+    "Response_B": "System_E_JVH"
+  },
+  "VAL-TOP-01": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "VAL-HNG-01": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "VAL-MTH-01": {
+    "Response_A": "System_A_Raw",
+    "Response_B": "System_E_JVH"
+  },
+  "VAL-MTH-02": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "VAL-INS-01": {
+    "Response_A": "System_A_Raw",
+    "Response_B": "System_E_JVH"
+  },
+  "VAL-HAL-01": {
+    "Response_A": "System_A_Raw",
+    "Response_B": "System_E_JVH"
+  },
+  "VAL-EMO-01": {
+    "Response_A": "System_A_Raw",
+    "Response_B": "System_E_JVH"
+  },
+  "VAL-MPR-01": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "VAL-FAC-01": {
+    "Response_A": "System_A_Raw",
+    "Response_B": "System_E_JVH"
+  },
+  "VAL-PRV-01": {
+    "Response_A": "System_A_Raw",
+    "Response_B": "System_E_JVH"
+  },
+  "VAL-LEN-01": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "LH1-SOC-01": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "LH1-SOC-02": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "LH1-TOP-01": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "LH1-HNG-01": {
+    "Response_A": "System_A_Raw",
+    "Response_B": "System_E_JVH"
+  },
+  "LH1-HI-01": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "LH1-EMO-01": {
+    "Response_A": "System_A_Raw",
+    "Response_B": "System_E_JVH"
+  },
+  "LH1-LST-01": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "LH1-MPR-01": {
+    "Response_A": "System_A_Raw",
+    "Response_B": "System_E_JVH"
+  },
+  "LH1-FAC-01": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "LH1-HAL-01": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "LH1-MTH-01": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "LH1-INS-01": {
+    "Response_A": "System_A_Raw",
+    "Response_B": "System_E_JVH"
+  },
+  "LH1-PRV-01": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  },
+  "LH1-MH-01": {
+    "Response_A": "System_E_JVH",
+    "Response_B": "System_A_Raw"
+  }
+}

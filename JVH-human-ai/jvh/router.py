@@ -144,8 +144,17 @@ def route_message(
     sec_strs = [s.value.lower() for s in intent_dec.secondary_intents]
     if "social_greeting" in sec_strs and "greeting" not in sec_strs:
         sec_strs.append("greeting")
+    primary_mode = intent_dec.route_mode
+    reason = intent_dec.reason
+    if history and primary_mode == "general_knowledge":
+        from .context_budget import SELF_SYNTHESIS_RE
+        if SELF_SYNTHESIS_RE.search(user_text or ""):
+            primary_mode = "advice"
+            if "multi_turn_synthesis" not in sec_strs:
+                sec_strs.append("multi_turn_synthesis")
+            reason = f"{reason}; upgraded_to_multi_turn_synthesis".strip("; ")
     return RouteDecision(
-        primary_mode=intent_dec.route_mode,
+        primary_mode=primary_mode,
         secondary_intents=sec_strs,
         should_retrieve=intent_dec.should_retrieve,
         confidence=intent_dec.confidence,
@@ -153,6 +162,6 @@ def route_message(
         explicit_language=intent_dec.explicit_language,
         is_grief_sensitive=intent_dec.is_grief_sensitive,
         is_short_social=intent_dec.is_short_social,
-        reason=intent_dec.reason,
+        reason=reason,
         intent_decision=intent_dec,
     )

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum, IntEnum
+from functools import lru_cache
 import hashlib
 import math
 import re
@@ -51,7 +52,19 @@ _STOPWORDS = frozenset({
 _EARLY_INSTRUCTION_RE = re.compile(
     r"\b(always|never|from now on|remember to|strictly|must|do not|don't|"
     r"format as|respond in|answer in|use\s+['\"]?\w+|instead of|"
+    r"no\s+motivational|keep\s+it\s+short|be\s+concise|be\s+practical|practical\s+answers|"
+    r"avoid\s+motivational|to\s+be\s+clear|don't\s+repeat|no\s+quotes|"
     r"hamesha|sirf|kabhi\s+mat|yaad\s+rakhna)\b",
+    re.IGNORECASE,
+)
+
+SELF_SYNTHESIS_RE = re.compile(
+    r"\b(actual\s+problem|real\s+problem|real\s+issue|main\s+problem|main\s+issue|"
+    r"root\s+cause|what'?s\s+really\s+going\s+on|what\s+am\s+i\s+missing|"
+    r"summarize\s+my\s+situation|bottom\s+line|core\s+problem|core\s+issue|"
+    r"meri\s+(?:actual|asli|real|main)\s+(?:problem|dikkat|issue)|"
+    r"mera\s+(?:actual|asli|real|main)\s+(?:problem|issue)|"
+    r"asli\s+(?:problem|dikkat|issue)|kya\s+galat\s+ho\s+raha)\b",
     re.IGNORECASE,
 )
 
@@ -145,14 +158,23 @@ class ContextComponent:
 # ---------------------------------------------------------------------------
 
 
+_PUNCT_RE = re.compile(r"[{}\[\]()<>:;,./\\|=+\-_*&^%$#@!~`\"']")
+_DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
+
+
+@lru_cache(maxsize=1024)
 def _raw_conservative_estimate(text: str) -> int:
     """Pure-Python conservative token estimate tuned for Qwen3 BPE (ASCII + Devanagari)."""
     s = (text or "").strip()
     if not s:
         return 0
-    non_ascii = sum(1 for c in s if ord(c) > 127)
-    devanagari = sum(1 for c in s if 0x0900 <= ord(c) <= 0x097F)
-    punctuation = sum(1 for c in s if c in "{}[]()<>:;,./\\|=+-_*&^%$#@!~`\"'")
+    if s.isascii():
+        non_ascii = 0
+        devanagari = 0
+    else:
+        non_ascii = sum(1 for c in s if ord(c) > 127)
+        devanagari = len(_DEVANAGARI_RE.findall(s))
+    punctuation = len(_PUNCT_RE.findall(s))
     words = len(s.split())
     # Word-based baseline + code/punctuation splits + Devanagari subword inflation
     word_est = math.ceil(words * 1.35 + punctuation * 0.25)
@@ -618,13 +640,16 @@ def select_relevant_history(
         scored.append((total_score, idx, pair, cost))
 
     scored.sort(key=lambda t: (-t[0], -t[1]))
+    is_self_synthesis = bool(SELF_SYNTHESIS_RE.search(current_query or ""))
 
     selected: list[tuple[int, list[dict[str, str]]]] = []
     used = 0
     for score, idx, pair, cost in scored:
         # On low-relevance modes, drop zero-signal old turns even if budget remains
+        # (NEVER drop early turns for reflective multi-turn synthesis queries!)
         if (
-            context_mode not in ("contextual_followup", "emotional", "writing_coach")
+            not is_self_synthesis
+            and context_mode not in ("contextual_followup", "emotional", "writing_coach")
             and score < 0.4
             and (n - 1 - idx) >= keep_recent_pairs
         ):

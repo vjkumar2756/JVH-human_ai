@@ -1,0 +1,209 @@
+{
+  "phase": "24",
+  "workload_type": "deterministic_fake_model_pipeline_and_live_qwen3_14b",
+  "host_memory_mb": {
+    "MemTotal": 15661.68,
+    "MemAvailable": 11729.39,
+    "SwapTotal": 2048.0,
+    "SwapFree": 344.62,
+    "SwapUsed": 1703.38
+  },
+  "process_max_rss_mb": 445.53,
+  "experiments": {
+    "balanced_pooled": {
+      "profile": "BALANCED",
+      "deterministic_social_fast_path": false,
+      "warmup": 3,
+      "measured": 24,
+      "median_ms": 2.024,
+      "p95_ms": 2.158,
+      "min_ms": 0.42,
+      "max_ms": 2.162,
+      "model_calls_dispatched": 20,
+      "sqlite_pool_connections": 1
+    },
+    "low_memory_pooled": {
+      "profile": "LOW_MEMORY",
+      "deterministic_social_fast_path": true,
+      "warmup": 3,
+      "measured": 24,
+      "median_ms": 1.923,
+      "p95_ms": 2.09,
+      "min_ms": 0.295,
+      "max_ms": 2.104,
+      "model_calls_dispatched": 12,
+      "sqlite_pool_connections": 1
+    },
+    "low_latency_pooled_fast_social": {
+      "profile": "LOW_LATENCY",
+      "deterministic_social_fast_path": true,
+      "warmup": 3,
+      "measured": 24,
+      "median_ms": 1.907,
+      "p95_ms": 2.136,
+      "min_ms": 0.307,
+      "max_ms": 7.768,
+      "model_calls_dispatched": 12,
+      "sqlite_pool_connections": 1
+    },
+    "quality_priority_pooled": {
+      "profile": "QUALITY_PRIORITY",
+      "deterministic_social_fast_path": false,
+      "warmup": 3,
+      "measured": 24,
+      "median_ms": 1.927,
+      "p95_ms": 2.099,
+      "min_ms": 0.396,
+      "max_ms": 2.107,
+      "model_calls_dispatched": 20,
+      "sqlite_pool_connections": 1
+    }
+  },
+  "memory_leak_check": {
+    "cycles": 60,
+    "net_traced_diff_kib": 39.76,
+    "traced_current_kib": 40.62,
+    "traced_peak_kib": 214.56,
+    "sqlite_pool_connections": 1,
+    "bounded_growth_ok": true
+  },
+  "privacy_verification": {
+    "cross_profile_leak": false,
+    "unauthorized_deletion_denied": true,
+    "authorized_deletion_ok": true,
+    "deleted_memory_resurrection": false,
+    "privacy_passed": true
+  },
+  "live_qwen3_14b_comparison": {
+    "BALANCED": {
+      "turns": [
+        {
+          "label": "greeting",
+          "mode": "greeting",
+          "wall_ms": 18430.87,
+          "prompt_tokens": 171,
+          "eval_tokens": 15,
+          "tok_s": 3.1,
+          "fast_path": false,
+          "answer_len": 46
+        },
+        {
+          "label": "casual_tech",
+          "mode": "technical",
+          "wall_ms": 19989.96,
+          "prompt_tokens": 384,
+          "eval_tokens": 49,
+          "tok_s": 3.4,
+          "fast_path": false,
+          "answer_len": 249
+        },
+        {
+          "label": "hindi",
+          "mode": "casual",
+          "wall_ms": 32934.7,
+          "prompt_tokens": 480,
+          "eval_tokens": 92,
+          "tok_s": 3.37,
+          "fast_path": false,
+          "answer_len": 99
+        },
+        {
+          "label": "arithmetic",
+          "mode": "deterministic_tool",
+          "wall_ms": 0.67,
+          "prompt_tokens": 0,
+          "eval_tokens": 0,
+          "tok_s": 0.0,
+          "fast_path": false,
+          "answer_len": 4
+        },
+        {
+          "label": "acknowledgment",
+          "mode": "acknowledgment",
+          "wall_ms": 7589.09,
+          "prompt_tokens": 226,
+          "eval_tokens": 16,
+          "tok_s": 3.63,
+          "fast_path": false,
+          "answer_len": 15
+        }
+      ],
+      "median_wall_ms": 18430.87,
+      "total_wall_ms": 78945.29,
+      "total_prompt_tokens": 1261,
+      "total_eval_tokens": 172,
+      "mem_after": {
+        "MemTotal": 15661.68,
+        "MemAvailable": 2161.7,
+        "SwapTotal": 2048.0,
+        "SwapFree": 89.91,
+        "SwapUsed": 1958.09
+      }
+    },
+    "LOW_LATENCY": {
+      "turns": [
+        {
+          "label": "greeting",
+          "mode": "greeting",
+          "wall_ms": 0.5,
+          "prompt_tokens": 0,
+          "eval_tokens": 0,
+          "tok_s": 0.0,
+          "fast_path": true,
+          "answer_len": 32
+        },
+        {
+          "label": "casual_tech",
+          "mode": "technical",
+          "wall_ms": 31163.68,
+          "prompt_tokens": 384,
+          "eval_tokens": 41,
+          "tok_s": 3.47,
+          "fast_path": false,
+          "answer_len": 219
+        },
+        {
+          "label": "hindi",
+          "mode": "casual",
+          "wall_ms": 35055.06,
+          "prompt_tokens": 480,
+          "eval_tokens": 96,
+          "tok_s": 3.39,
+          "fast_path": false,
+          "answer_len": 105
+        },
+        {
+          "label": "arithmetic",
+          "mode": "deterministic_tool",
+          "wall_ms": 0.67,
+          "prompt_tokens": 0,
+          "eval_tokens": 0,
+          "tok_s": 0.0,
+          "fast_path": false,
+          "answer_len": 4
+        },
+        {
+          "label": "acknowledgment",
+          "mode": "acknowledgment",
+          "wall_ms": 0.42,
+          "prompt_tokens": 0,
+          "eval_tokens": 0,
+          "tok_s": 0.0,
+          "fast_path": true,
+          "answer_len": 31
+        }
+      ],
+      "median_wall_ms": 0.67,
+      "total_wall_ms": 66220.33,
+      "total_prompt_tokens": 864,
+      "total_eval_tokens": 137,
+      "mem_after": {
+        "MemTotal": 15661.68,
+        "MemAvailable": 2746.71,
+        "SwapTotal": 2048.0,
+        "SwapFree": 3.49,
+        "SwapUsed": 2044.51
+      }
+    }
+  }
+}

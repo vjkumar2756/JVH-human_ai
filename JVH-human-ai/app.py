@@ -286,6 +286,16 @@ with st.sidebar:
             st.session_state["conversation_id"] = f"conv_{uuid.uuid4().hex[:12]}"
             st.rerun()
 
+        if "bg_worker_started" not in st.session_state:
+            pipe_inst.background_worker.start()
+            st.session_state["bg_worker_started"] = True
+        bg_m = pipe_inst.background_metrics(scope=ui_scope)
+        st.caption(
+            f"Background maintenance: worker={'on' if bg_m.worker_alive else 'off'} · "
+            f"pending={bg_m.pending + bg_m.ready} · completed={bg_m.completed} · "
+            f"invalidated={bg_m.invalidated} · cap={bg_m.queue_capacity}"
+        )
+
     st.divider()
     if st.button("Clear chat", use_container_width=True):
         _get_pipeline().reset_dialogue_session(

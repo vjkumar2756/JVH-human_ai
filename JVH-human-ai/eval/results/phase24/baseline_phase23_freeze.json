@@ -1,0 +1,54 @@
+{
+  "phase": "24_baseline_freeze",
+  "frozen_from_phase": "23",
+  "frozen_at": "2027-01-01T10:40:00+05:30",
+  "git_commit": "a7fb1a71d1dc482920927d2fdab82675d876d06b",
+  "hardware": {
+    "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700",
+    "physical_cores": 12,
+    "logical_threads": 20,
+    "p_cores_threads": "0-15 (8 cores / 16 threads)",
+    "e_cores_threads": "16-19 (4 cores / 4 threads)",
+    "ram_total_mib": 15661.68,
+    "ram_available_preload_mib": 10143.54,
+    "swap_total_mib": 2048.0,
+    "igpu": "Intel Corporation AlderLake-S GT1 (rev 0c)",
+    "discrete_gpu": null,
+    "os": "Linux 6.8.0-163-generic x86_64",
+    "python_version": "3.10.12"
+  },
+  "runtime": {
+    "ollama_version": "0.40.26",
+    "ollama_python_version": "0.6.5",
+    "model_name": "qwen3:14b",
+    "model_digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8",
+    "parameter_size": "14.8B",
+    "quantization": "Q4_K_M",
+    "model_size_bytes": 9276198565,
+    "num_ctx": 4096,
+    "think_default": false,
+    "keep_alive": "5m",
+    "request_timeout_s": 90.0,
+    "repeat_penalty": 1.15,
+    "repeat_last_n": 64
+  },
+  "live_model_baseline_qwen3_14b": {
+    "cold_greeting_wall_ms": 23718.2,
+    "cold_load_ms": 12899.13,
+    "warm_casual_wall_ms": 14595.55,
+    "warm_rag_wall_ms": 8519.25,
+    "prompt_eval_tps_range": [38.77, 59.76],
+    "generation_tps_range": [3.42, 3.53],
+    "post_load_mem_available_mib": 1079.06,
+    "post_load_swap_used_mib": 574.5
+  },
+  "deterministic_fake_model_pipeline_baseline": {
+    "phase23_warm_median_ms_obs_off": 22.341,
+    "phase23_warm_p95_ms_obs_off": 24.196,
+    "phase23_warm_median_ms_obs_on": 21.535,
+    "phase23_warm_p95_ms_obs_on": 23.911,
+    "profile_25_turns_ms_per_turn": 23.11,
+    "sqlite_connects_per_25_turns": 521,
+    "tracemalloc_peak_kib": 456.5
+  }
+}
