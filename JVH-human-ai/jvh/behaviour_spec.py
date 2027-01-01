@@ -1003,10 +1003,14 @@ def build_behavior_context(
 # ---------------------------------------------------------------------------
 
 _DYNAMIC_MODE_DIRECTIVES: dict[str, str] = {
-    "greeting": "User is greeting you. Reply warmly in 1 short sentence (<15 words); no advice or book mentions.",
-    "acknowledgment": "User sent a brief acknowledgment/thanks. Reply naturally in 1 short sentence without lecturing.",
+    "greeting": "Reply naturally in 2-5 words (e.g., 'Hey!' or 'Hi there.'). No 'how can I help/assist', no emojis.",
+    "farewell": "Give a brief, warm goodbye (2-6 words). No 'let's go to bed', no 'feel free to ask', no questions, no emojis.",
+    "acknowledgment": "Reply briefly in 2-5 words. No questions, no customer-service filler, and do not invent a next task (like 'Let's get started').",
+    "casual": "Reply naturally in 1-2 short sentences like a thoughtful friend. No praising ordinary statements, no bullet lists, no 'let me know if you need anything', no emojis.",
+    "technical": "Answer directly and accurately. For CLI commands or code, give the standard exact command and flags concisely without unnecessary steps.",
+    "emotional_grief": "Someone passed away. Express brief, genuine sympathy focused on the user (never say the deceased person is sad or invent your own loss). No advice, no motivational quotes, no emojis.",
     "ambiguous": "User's message lacks context. Ask ONE short, calm clarifying question; do not invent a story.",
-    "advice": "Give clear, practical guidance. Disagree respectfully if the plan is risky or flawed.",
+    "advice": "Give clear, practical guidance (concise unless detail is requested). Disagree respectfully if the plan is risky or flawed.",
     "general_knowledge": "Answer directly and accurately. If a fact cannot be verified, say so plainly.",
     "book_question": "Answer using ONLY the provided reference excerpts below.",
     "book_discuss": "Discuss the uploaded book naturally using the provided reference excerpts.",
@@ -1158,6 +1162,15 @@ def select_behavioral_rules(
     if ctx.overrides:
         ov_str = "; ".join(f"use '{new}' instead of '{old}'" for old, new in ctx.overrides.items())
         parts.append(f"ACTIVE CORRECTIONS (mandatory): {ov_str}.")
+
+    # Compact adaptive strategy shifts (only injected when triggered — 0 token overhead otherwise)
+    _ut_low = (ctx.user_text or "").lower()
+    if re.search(r"\b(?:still\s+(?:don'?t|do\s+not)\s+understand|still\s+confused|didn'?t\s+get\s+it|simpler\s+(?:way|explanation))\b", _ut_low):
+        parts.append("Adaptive shift: Switch to a concrete everyday analogy that preserves the core mechanism and any stopping/boundary condition, instead of repeating.")
+    elif re.search(r"\b(?:something\s+different|too\s+clich[eé]|too\s+generic|too\s+corporate|not\s+cute|still\s+feels\s+generic|make\s+it\s+more\s+real)\b", _ut_low):
+        parts.append("Adaptive shift: User rejected the previous angle. Drop it completely and offer a genuinely distinct, grounded direction.")
+    elif re.search(r"\b(?:too\s+long|one\s+crisp\s+sentence|just\s+one\s+sentence|shorter)\b", _ut_low):
+        parts.append("Adaptive shift: Reply in 1 crisp sentence max.")
 
     if ctx.write_status_note:
         parts.append(ctx.write_status_note.strip())

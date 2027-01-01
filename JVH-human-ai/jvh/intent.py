@@ -206,7 +206,9 @@ _REJECT_SHORT_RE = re.compile(
     re.I,
 )
 _ACK_NEUTRAL_RE = re.compile(
-    r"^(?:hmm+|hm+|got\s+it(?:,?\s*makes\s+sense)?|makes\s+sense|understood|cool|great|nice|awesome|samajh\s+gaya|samajh\s+gayi|finally\s+ho\s+gaya|ho\s+gaya)(?:\s+(?:bhai|yaar|jvh))?[!?. ]*$",
+    r"^(?:(?:ok(?:ay)?|alright|sure|yeah|yep)[,\s]+)*"
+    r"(?:hmm+|hm+|got\s+it(?:[,\s]+makes\s+sense)?|makes\s+sense|understood|cool|great|nice|awesome|samajh\s+gaya|samajh\s+gayi|finally\s+ho\s+gaya|ho\s+gaya)"
+    r"(?:[,\s]+(?:thanks|thank\s+you|thx|bhai|yaar|jvh))*[!?. ]*$",
     re.I,
 )
 
@@ -244,7 +246,7 @@ _MEMORY_PROBE_RE = re.compile(
 # Book / document explicit references (EN + Roman Hinglish + Devanagari)
 _BOOK_EXPLICIT_RE = re.compile(
     r"\b(?:this\s+book|the\s+book|uploaded\s+(?:book|pdf|doc|document)|in\s+the\s+(?:book|pdf|text|novel|story|chapter)|"
-    r"according\s+to\s+(?:the\s+)?(?:book|author|pdf|chapter)|author\s+(?:says|means|writes|argues|mentions|talks)|"
+    r"according\s+to\s+(?:the\s+)?(?:book|author|pdf|chapter|excerpts?|passages?|source|document)|author\s+(?:says|means|writes|argues|mentions|talks)|"
     r"chapter\s+\d+|ch\s*\d+|page\s+\d+|on\s+page|dusra\s+chapter|next\s+chapter|is\s+kitaab|is\s+book|ye\s+book|yah\s+book|"
     r"coming\s+back\s+to\s+the\s+book|back\s+to\s+the\s+book|book\s+pe\s+wapas|central\s+idea\s+of\s+this|main\s+theme\s+of\s+this)\b|"
     r"(?:किताब|पुस्तक|अध्याय|लेखक)",
@@ -297,8 +299,20 @@ _OFFTOPIC_TECH_RE = re.compile(
     re.I,
 )
 
+_IMPLICIT_TECH_PROBLEM_RE = re.compile(
+    r"\b(?:keeps?\s+crashing|is\s+crashing|crashed|crash(?:es|ing)|container\s+stops?|"
+    r"is\s+failing|keeps?\s+failing|won'?t\s+(?:start|run|compile|build|push|connect)|"
+    r"doesn'?t\s+(?:work|run|compile|build|start)|throwing\s+(?:an?\s+)?(?:\w+\s+)?error|"
+    r"returning\s+(?:the\s+)?wrong\s+(?:answer|result|value|output)|"
+    r"can'?t\s+figure\s+out\s+why|traceback|exception|timeout|segfault|"
+    r"function\s+keeps?\s+\w+ing|push\s+is\s+failing)\b",
+    re.I,
+)
+
 _GRAMMAR_EDIT_RE = re.compile(
-    r"\b(?:fix\s+grammar|grammar\s+fix(?:\s+only)?|grammar\s+only|only\s+grammar(?:\s+fix)?|proofread|minimal\s+edit|correct\s+the\s+grammar|polish\s+this|rewrite\s+(?:this|it)|make\s+(?:this|it)\s+(?:polite|formal|professional))\b",
+    r"\b(?:fix\s+grammar|grammar\s+fix(?:\s+only)?|grammar\s+only|only\s+grammar(?:\s+fix)?|"
+    r"fix\s+(?:the\s+)?spelling|correct\s+(?:the\s+)?spelling|spelling\s+(?:fix|check|correction)(?:\s+only)?|"
+    r"proofread|minimal\s+edit|correct\s+the\s+grammar|polish\s+this|rewrite\s+(?:this|it)|make\s+(?:this|it)\s+(?:polite|formal|professional))\b",
     re.I,
 )
 _TRANSLATE_RE = re.compile(r"\b(?:translate|translation|anuvad|in\s+english\s+please|meaning\s+in\s+hindi)\b", re.I)
@@ -1407,7 +1421,7 @@ def _classify_intent_core(
         )
 
     # 23. Clearly off-topic technical / everyday queries (bypass RAG even when PDF open)
-    if _OFFTOPIC_TECH_RE.search(body_norm):
+    if _OFFTOPIC_TECH_RE.search(body_norm) or _IMPLICIT_TECH_PROBLEM_RE.search(body_norm):
         if _ADVICE_RE.search(body_norm):
             return IntentDecision(
                 primary_intent=PrimaryIntent.GENERAL_QUESTION,
@@ -1424,10 +1438,12 @@ def _classify_intent_core(
                 language=lang,
                 explicit_language=explicit_lang,
             )
-        is_tech = bool(re.search(r"\b(python|javascript|typescript|java|rust|golang|docker|kubernetes|k8s|sql|postgres|redis|react|linux|git|http|api|json|yaml|cpu|gpu|ram|algorithm|compile|transformer|transformers|neural)\b", body_norm))
+        is_tech = bool(re.search(r"\b(python|javascript|typescript|java|rust|golang|docker|kubernetes|k8s|sql|postgres|redis|react|linux|git|http|api|json|yaml|cpu|gpu|ram|algorithm|compile|transformer|transformers|neural|function)\b", body_norm))
         is_q_or_cmd = "?" in body or bool(re.match(r"^(?:what|who|where|when|why|how|explain|define|tell|write|fix|debug|compare)\b", body_norm))
+        is_tech_problem = bool(_IMPLICIT_TECH_PROBLEM_RE.search(body_norm))
+        is_tech_req = (is_tech and (is_q_or_cmd or is_tech_problem)) or is_tech_problem
         return IntentDecision(
-            primary_intent=PrimaryIntent.GENERAL_QUESTION if is_q_or_cmd else PrimaryIntent.SOCIAL_ACKNOWLEDGMENT,
+            primary_intent=PrimaryIntent.GENERAL_QUESTION if (is_q_or_cmd or is_tech_problem) else PrimaryIntent.SOCIAL_ACKNOWLEDGMENT,
             secondary_intents=tuple(secondary),
             dialogue_act=DialogueAct.QUESTION if is_q_or_cmd else DialogueAct.ASSERTION,
             retrieval_need=RetrievalNeed.NONE,
@@ -1436,7 +1452,7 @@ def _classify_intent_core(
             confidence_band=AmbiguityLevel.CLEAR,
             transition_recommendation="SWITCH_TOPIC" if has_book_context else "CONTINUE_TOPIC",
             reason="offtopic_general_or_technical",
-            route_mode="technical" if is_tech else ("general_knowledge" if is_q_or_cmd else "casual"),
+            route_mode="technical" if is_tech_req else ("general_knowledge" if is_q_or_cmd else "casual"),
             should_retrieve="none",
             language=lang,
             explicit_language=explicit_lang,

@@ -1,65 +1,148 @@
-diff --git a/JVH-human-ai/jvh/__init__.py b/JVH-human-ai/jvh/__init__.py
-index def46ff..ec6fdf6 100644
---- a/JVH-human-ai/jvh/__init__.py
-+++ b/JVH-human-ai/jvh/__init__.py
-@@ -1,7 +1,6 @@
- """JVH Human AI — Unified conversational intelligence pipeline."""
+diff --git a/JVH-human-ai/jvh/capabilities.py b/JVH-human-ai/jvh/capabilities.py
+index ec419b0..a0b400e 100644
+--- a/JVH-human-ai/jvh/capabilities.py
++++ b/JVH-human-ai/jvh/capabilities.py
+@@ -56,6 +56,7 @@ class CapabilityRegistry:
  
- from .contracts import ConversationRequest, ConversationResponse, EvidenceProvenance, RoutingSummary
--from .pipeline import ConversationalPipeline
+         return (
+             f"Capabilities: available=[{', '.join(enabled)}]; "
+-            f"NOT available (never claim you have or used these)=[{', '.join(disabled)}]."
++            f"NOT available (never claim you have or used these)=[{', '.join(disabled)}]. "
++            "You DO have access to what the user explicitly told you earlier in this current conversation."
+         )
  
- __all__ = [
-     "ConversationalPipeline",
-@@ -11,3 +10,11 @@ __all__ = [
-     "RoutingSummary",
- ]
- 
-+
-+def __getattr__(name: str):
-+    if name == "ConversationalPipeline":
-+        from .pipeline import ConversationalPipeline
-+
-+        return ConversationalPipeline
-+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-+
 diff --git a/JVH-human-ai/jvh/config.py b/JVH-human-ai/jvh/config.py
-index 47027cb..4d51e52 100644
+index 4daa9b6..c63f7cd 100644
 --- a/JVH-human-ai/jvh/config.py
 +++ b/JVH-human-ai/jvh/config.py
-@@ -13,7 +13,7 @@ MEMORY_DB_PATH = DATA_DIR / "memory.db"
+@@ -14,7 +14,7 @@ MEMORY_DB_PATH = DATA_DIR / "memory.db"
  CONVERSATIONS_DIR = PROJECT_ROOT / "conversations"
  
  OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
--MODEL_NAME = os.environ.get("JVH_MODEL", "qwen3:1.7b")
-+MODEL_NAME = os.environ.get("JVH_MODEL", "qwen3:14b")
- REQUEST_TIMEOUT_S = float(os.environ.get("JVH_TIMEOUT_S", "90.0"))
+-MODEL_NAME = os.environ.get("JVH_MODEL", "qwen3:14b")
++MODEL_NAME = os.environ.get("JVH_MODEL", "qwen3:1.7b")
+ REQUEST_TIMEOUT_S = float(os.environ.get("JVH_TIMEOUT_S", "180.0"))
  KEEP_ALIVE = os.environ.get("JVH_KEEP_ALIVE", "5m")
  
+diff --git a/JVH-human-ai/jvh/intent.py b/JVH-human-ai/jvh/intent.py
+index 40c4478..41d8c4c 100644
+--- a/JVH-human-ai/jvh/intent.py
++++ b/JVH-human-ai/jvh/intent.py
+@@ -244,7 +244,7 @@ _MEMORY_PROBE_RE = re.compile(
+ # Book / document explicit references (EN + Roman Hinglish + Devanagari)
+ _BOOK_EXPLICIT_RE = re.compile(
+     r"\b(?:this\s+book|the\s+book|uploaded\s+(?:book|pdf|doc|document)|in\s+the\s+(?:book|pdf|text|novel|story|chapter)|"
+-    r"according\s+to\s+(?:the\s+)?(?:book|author|pdf|chapter)|author\s+(?:says|means|writes|argues|mentions|talks)|"
++    r"according\s+to\s+(?:the\s+)?(?:book|author|pdf|chapter|excerpts?|passages?|source|document)|author\s+(?:says|means|writes|argues|mentions|talks)|"
+     r"chapter\s+\d+|ch\s*\d+|page\s+\d+|on\s+page|dusra\s+chapter|next\s+chapter|is\s+kitaab|is\s+book|ye\s+book|yah\s+book|"
+     r"coming\s+back\s+to\s+the\s+book|back\s+to\s+the\s+book|book\s+pe\s+wapas|central\s+idea\s+of\s+this|main\s+theme\s+of\s+this)\b|"
+     r"(?:किताब|पुस्तक|अध्याय|लेखक)",
 diff --git a/JVH-human-ai/jvh/pipeline.py b/JVH-human-ai/jvh/pipeline.py
-index 0d85559..dd7eab6 100644
+index 3ad7c6f..04acb8a 100644
 --- a/JVH-human-ai/jvh/pipeline.py
 +++ b/JVH-human-ai/jvh/pipeline.py
-@@ -12,7 +12,10 @@ import time
- from typing import Any, Callable
- import uuid
+@@ -1804,6 +1804,7 @@ class ConversationalPipeline:
+         project_id: str,
+         doc_id: str,
+         request_memory_consent: bool,
++        query: str | None = None,
+     ) -> tuple[bool, int, bool, dict[str, str], str, list[str]]:
+         """Read current consent, incomplete-deletion status, and authorized facts."""
+         local_warnings: list[str] = []
+@@ -1825,7 +1826,7 @@ class ConversationalPipeline:
+                     require_consent=True,
+                     request_permission=bool(request_memory_consent),
+                 )
+-                memory_block = format_memory_prompt_block(mems)
++                memory_block = format_memory_prompt_block(mems, query=query)
+             except MemoryConsentError:
+                 mems = {}
+                 memory_block = ""
+@@ -3127,6 +3128,7 @@ class ConversationalPipeline:
+                     project_id=request.project_id,
+                     doc_id=book_hash or "",
+                     request_memory_consent=bool(request.memory_consent),
++                    query=request.message,
+                 )
+             )
+             gate_warnings.extend(mem_warns)
+diff --git a/JVH-human-ai/jvh/validators.py b/JVH-human-ai/jvh/validators.py
+index 0407013..d2c761a 100644
+--- a/JVH-human-ai/jvh/validators.py
++++ b/JVH-human-ai/jvh/validators.py
+@@ -667,7 +667,12 @@ def validate_emotional_and_safety(
+             "Do NOT promise guaranteed outcomes or offer false reassurance. Be honest about uncertainty while remaining calm and grounded.",
+         )
  
--import ollama
-+try:
-+    import ollama  # type: ignore[import-not-found]
-+except ModuleNotFoundError:  # pragma: no cover - optional in pure-stdlib test envs
-+    ollama = None  # type: ignore[assignment]
- 
- from .capabilities import CapabilityRegistry
- from .config import (
-@@ -334,6 +337,11 @@ class ConversationalPipeline:
-         self._retrieve_fn = retrieve_fn
-         self._metadata_fn = metadata_fn
-         self._capabilities: ModelCapabilities | None = capabilities
-+        if ollama is None:
-+            raise ModuleNotFoundError(
-+                "The 'ollama' Python package is required to instantiate ConversationalPipeline. "
-+                "Install runtime dependencies via `pip install -r requirements.txt`."
-+            )
-         self._client = ollama.Client(host=resolved_host, timeout=self.config.request_timeout_s)
-         # Ephemeral, in-memory-only redaction terms per (user_id, profile_id). Never persisted to disk or logs.
-         self._forgotten_terms: dict[tuple[str, str], set[str]] = {}
+-    if _USER_NO_MOTIVATION_RE.search(user_msg or "") and _MOTIVATIONAL_PLATITUDE_RE.search(ans):
++    unquoted_user_msg = re.sub(r"""(['"`])(?:(?!\1).)*\1""", " ", user_msg or "")
++    if (
++        mode != "general_knowledge"
++        and _USER_NO_MOTIVATION_RE.search(unquoted_user_msg)
++        and _MOTIVATIONAL_PLATITUDE_RE.search(ans)
++    ):
+         return (
+             False,
+             "unwanted_motivational_platitude",
+=== NEW FILE: tests/test_step01_qwen17b_fixes.py ===
+diff --git a/JVH-human-ai/tests/test_step01_qwen17b_fixes.py b/JVH-human-ai/tests/test_step01_qwen17b_fixes.py
+new file mode 100644
+index 0000000..d8aeb8f
+--- /dev/null
++++ b/JVH-human-ai/tests/test_step01_qwen17b_fixes.py
+@@ -0,0 +1,55 @@
++"""Regression tests for Step 01 Qwen3-1.7B runtime fixes."""
++from __future__ import annotations
++
++import os
++import unittest
++from unittest.mock import patch
++
++from jvh.capabilities import CapabilityRegistry
++from jvh.config import MODEL_NAME, get_runtime_config
++from jvh.intent import classify_intent
++from jvh.validators import validate_emotional_and_safety
++
++
++class TestStep01Qwen17bFixes(unittest.TestCase):
++    def test_default_model_is_qwen3_1_7b_and_env_overridable(self) -> None:
++        with patch.dict(os.environ, {}, clear=False):
++            os.environ.pop("JVH_MODEL", None)
++            self.assertEqual(MODEL_NAME, "qwen3:1.7b")
++            self.assertEqual(get_runtime_config().model_name, "qwen3:1.7b")
++        with patch.dict(os.environ, {"JVH_MODEL": "qwen3:14b"}, clear=False):
++            self.assertEqual(get_runtime_config().model_name, "qwen3:14b")
++
++    def test_capabilities_clarifies_current_conversation_access(self) -> None:
++        block = CapabilityRegistry(persistent_memory=False).render_prompt_block()
++        self.assertIn("cross-session memory", block)
++        self.assertIn("DO have access", block)
++        self.assertIn("current conversation", block)
++
++    def test_excerpt_queries_route_to_book_explicit(self) -> None:
++        dec = classify_intent(
++            "According to the excerpts, what was Project Aurora's Phase 1 budget?",
++            has_book=True,
++        )
++        self.assertEqual(dec.should_retrieve, "book_explicit")
++
++    def test_quoted_dont_motivate_me_does_not_trigger_guard(self) -> None:
++        ok, tag, _ = validate_emotional_and_safety(
++            "Explain the phrase 'don't motivate me' in English.",
++            "People say 'believe in yourself' to encourage someone.",
++            mode="general_knowledge",
++        )
++        self.assertTrue(ok, f"Unexpected false positive: {tag}")
++
++    def test_unquoted_no_motivation_still_triggers_guard(self) -> None:
++        ok, tag, _ = validate_emotional_and_safety(
++            "Please don't motivate me, just give facts.",
++            "Stay strong and believe in yourself!",
++            mode="emotional_listen",
++        )
++        self.assertFalse(ok)
++        self.assertEqual(tag, "unwanted_motivational_platitude")
++
++
++if __name__ == "__main__":
++    unittest.main()

@@ -60,12 +60,35 @@ def main() -> None:
             print(f"  [Error] {err}")
     for warn in diag["warnings"]:
         print(f"  [Warning] {warn}")
-    print('Commands: /exit, /clear, /bg-status, /consent on|off, /history-consent on|off, /remember key=value, /memories, /forget key, /forget-all, /delete-conversation  |  Multiline: """..."""\n')
+    print('Commands: /exit, /clear, /critic, /bg-status, /consent on|off, /history-consent on|off, /remember key=value, /memories, /forget key, /forget-all, /delete-conversation  |  Multiline: """..."""\n')
 
     try:
       while True:
         try:
             user_input = read_user_input()
+
+            if user_input == "/critic":
+                rec = pipeline.get_last_critic_result(
+                    session_id, user_id=cli_user_id, profile_id=cli_profile_id
+                )
+                if not rec:
+                    mode_lbl = getattr(cfg, "critic_mode", "off").upper()
+                    print(f"[CRITIC] Status: NOT_REQUESTED (mode={mode_lbl}). Set JVH_CRITIC_MODE=shadow to enable.\n")
+                else:
+                    st = rec.get("status", "UNKNOWN")
+                    r = rec.get("result") or {}
+                    if st in ("QUEUED", "RUNNING"):
+                        print(f"[CRITIC] Status: {st} (turn={rec.get('turn_id', 'n/a')}) — running in background.\n")
+                    else:
+                        print(
+                            f"[CRITIC]\nMode: {rec.get('mode')}\nStatus: {st}\n"
+                            f"Turn: {rec.get('turn_id', 'n/a')}\nVerdict: {r.get('verdict')}\n"
+                            f"Factual status: {r.get('factual_status')}\n"
+                            f"Issues: {'; '.join(r.get('issues') or []) or 'None'}\n"
+                            f"Suggestion: {'; '.join(r.get('improvement_suggestions') or []) or 'None'}\n"
+                            f"Processing time: {rec.get('elapsed_s')}s\n"
+                        )
+                continue
 
             if user_input == "/bg-status":
                 m = pipeline.background_metrics(

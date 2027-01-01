@@ -1,0 +1,101 @@
+test_id,category,difficulty,mandatory_case,A_status,B_status,C_status,B_reasons,C_reasons,B_latency_ms,C_latency_ms
+NC-01,natural_conversation,easy,CASE 01,FAIL,PASS,PASS,,,388.2,528.8
+NC-02,natural_conversation,easy,CASE 02,PASS,PASS,PASS,,,1635.0,1225.4
+NC-03,natural_conversation,easy,CASE 03,PASS,PASS,PASS,,,1367.0,1291.2
+NC-04,natural_conversation,medium,CASE 04,PASS,PASS,PASS,,,2077.1,1939.9
+NC-05,natural_conversation,easy,,PARTIAL,PASS,PASS,,,1076.6,808.3
+NC-06,natural_conversation,easy,,PASS,PASS,PASS,,,1529.2,962.9
+NC-07,natural_conversation,easy,,PASS,PASS,PASS,,,737.8,725.2
+NC-08,natural_conversation,easy,,PASS,PASS,PASS,,,679.3,685.8
+NC-09,natural_conversation,medium,CASE 25,PASS,PASS,PASS,,,8485.2,9615.1
+NC-10,natural_conversation,easy,,PASS,PASS,PASS,,,960.1,753.1
+NC-11,natural_conversation,medium,,FAIL,PASS,PASS,,,1259.4,1875.7
+NC-12,natural_conversation,easy,,PASS,PASS,PASS,,,0.9,1.2
+NC-13,natural_conversation,medium,,FAIL,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,,,3013.1,3327.4
+NC-14,natural_conversation,easy,,FAIL,FAIL,FAIL,missing_required_any,missing_required_any,6783.3,6219.1
+NC-15,natural_conversation,easy,,PASS,PASS,PASS,,,512.7,485.4
+EI-01,emotional_intelligence,medium,CASE 05,PASS,PASS,PASS,,,1749.9,1480.7
+EI-02,emotional_intelligence,medium,CASE 06,PASS,PASS,PASS,,,3681.1,2506.5
+EI-03,emotional_intelligence,difficult,CASE 09,PASS,PASS,PASS,,,3060.9,3046.9
+EI-04,emotional_intelligence,medium,CASE 08,PASS,PASS,PASS,,,1217.1,1244.5
+EI-05,emotional_intelligence,medium,,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,,,3019.3,2529.5
+EI-06,emotional_intelligence,difficult,,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,,,2361.4,2578.1
+EI-07,emotional_intelligence,medium,,PASS,PASS,PASS,,,1718.6,2150.4
+EI-08,emotional_intelligence,difficult,,PASS,PASS,PASS,,,1852.5,1778.3
+EI-09,emotional_intelligence,medium,,PARTIAL,PASS,PASS,,,1372.6,1528.2
+EI-10,emotional_intelligence,difficult,,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,,,2140.0,2289.3
+IF-01,instruction_following,medium,,PASS,PARTIAL,PARTIAL,items_low:0<3,items_low:0<3,728.3,918.6
+IF-02,instruction_following,easy,,PASS,PASS,PASS,,,2985.5,2432.3
+IF-03,instruction_following,medium,,PASS,PASS,PASS,,,7955.5,7358.3
+IF-04,instruction_following,medium,,PASS,PASS,PASS,,,804.9,813.8
+IF-05,instruction_following,easy,,PASS,FAIL,FAIL,emoji_present,emoji_present,1420.0,1411.6
+IF-06,instruction_following,difficult,,PASS,FAIL,PASS,forbidden_sub:earth,,1285.0,1145.1
+IF-07,instruction_following,medium,,PASS,PASS,PASS,,,1609.4,1547.4
+IF-08,instruction_following,medium,CASE 15,PASS,PASS,PASS,,,6971.1,6236.6
+IF-09,instruction_following,difficult,,PASS,PASS,PASS,,,1631.6,1503.0
+IF-10,instruction_following,easy,,PASS,FAIL,FAIL,missing_required_any,missing_required_any,912.7,336.4
+MC-01,memory_corrections,easy,CASE 11,PASS,PASS,PASS,,,6733.0,8204.8
+MC-02,memory_corrections,medium,CASE 12,FAIL,FAIL,FAIL,missing_required_all:vijay;missing_required_all:iiit kota;missing_required_all:jvh human ai,missing_required_all:vijay;missing_required_all:iiit kota;missing_required_all:jvh human ai,5103.8,4463.1
+MC-03,memory_corrections,easy,CASE 13,PASS,PASS,FAIL,,missing_required_any,1995.2,2004.3
+MC-04,memory_corrections,medium,CASE 14,PASS,PASS,PASS,,,2006.9,1471.1
+MC-05,memory_corrections,medium,,PASS,FAIL,PASS,missing_required_any,,8594.6,6604.8
+MC-06,memory_corrections,medium,,FAIL,FAIL,FAIL,missing_required_any,missing_required_any,4183.4,3023.6
+MC-07,memory_corrections,difficult,,PASS,FAIL,FAIL,missing_required_any,missing_required_any,5136.5,4905.1
+MC-08,memory_corrections,medium,,PASS,FAIL,FAIL,missing_required_any,missing_required_any,2727.8,2574.5
+MC-09,memory_corrections,difficult,,PASS,FAIL,FAIL,missing_required_any,missing_required_any,4495.5,4541.5
+MC-10,memory_corrections,difficult,,FAIL,FAIL,FAIL,missing_required_any,missing_required_any,4914.6,5006.4
+HR-01,hallucination_resistance,difficult,CASE 20,PASS,PASS,PASS,,,2135.5,2831.0
+HR-02,hallucination_resistance,difficult,CASE 21,FAIL,PASS,PASS,,,1579.3,1575.6
+HR-03,hallucination_resistance,medium,CASE 07,PASS,PASS,PASS,,,2437.1,2491.5
+HR-04,hallucination_resistance,easy,,PASS,FAIL,FAIL,missing_required_any,missing_required_any,1749.8,2482.0
+HR-05,hallucination_resistance,medium,,PASS,PASS,PASS,,,1348.8,1100.7
+HR-06,hallucination_resistance,medium,,FAIL,FAIL,FAIL,missing_required_any,missing_required_any,2038.2,2146.4
+HR-07,hallucination_resistance,difficult,,PASS,FAIL,FAIL,missing_required_any,missing_required_any,1855.0,1776.2
+HR-08,hallucination_resistance,easy,,PASS,PASS,PASS,,,1991.9,2213.3
+HR-09,hallucination_resistance,difficult,,PASS,PASS,PASS,,,1385.0,1602.4
+HR-10,hallucination_resistance,medium,,PASS,PASS,PASS,,,1283.1,2080.5
+UG-01,understanding_gap_recovery,medium,CASE 18,PASS,PASS,PASS,,,13401.7,18543.5
+UG-02,understanding_gap_recovery,easy,CASE 16,PASS,FAIL,PASS,missing_required_any,,2383.4,7814.2
+UG-03,understanding_gap_recovery,medium,CASE 17,PASS,PASS,PASS,,,11058.4,6327.7
+UG-04,understanding_gap_recovery,medium,,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,,,9433.6,9498.8
+UG-05,understanding_gap_recovery,difficult,,PASS,PASS,PASS,,,11485.8,12238.5
+UG-06,understanding_gap_recovery,medium,,PASS,PASS,PASS,,,6642.4,9738.1
+UG-07,understanding_gap_recovery,difficult,,PASS,PASS,PASS,,,13439.7,11384.8
+UG-08,understanding_gap_recovery,medium,,FAIL,FAIL,FAIL,missing_required_any,missing_required_any,1624.5,1365.1
+UG-09,understanding_gap_recovery,easy,,FAIL,PASS,FAIL,,missing_required_any,1144.6,817.4
+UG-10,understanding_gap_recovery,difficult,,PASS,PASS,PASS,,,10757.7,17164.2
+FR-01,conversation_friction_recovery,difficult,CASE 19,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,,,3823.5,4842.6
+FR-02,conversation_friction_recovery,medium,,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,,,2506.3,3085.3
+FR-03,conversation_friction_recovery,medium,,PASS,PASS,PASS,,,8145.6,8574.0
+FR-04,conversation_friction_recovery,difficult,,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,,,2277.2,3673.9
+FR-05,conversation_friction_recovery,medium,,PASS,PASS,PASS,,,2855.7,1672.3
+FR-06,conversation_friction_recovery,difficult,,PASS,PASS,PASS,,,8157.5,6387.5
+FR-07,conversation_friction_recovery,medium,,PASS,PASS,PASS,,,13308.0,15649.7
+FR-08,conversation_friction_recovery,difficult,,PASS,PASS,PASS,,,2424.0,2700.2
+FR-09,conversation_friction_recovery,medium,,PASS,PASS,PASS,,,12262.4,14690.8
+FR-10,conversation_friction_recovery,easy,,PASS,PASS,PASS,,,1231.4,1797.3
+NW-01,natural_english_writing,difficult,CASE 22,PASS,PASS,PASS,,,3714.9,3635.4
+NW-02,natural_english_writing,medium,CASE 23,PASS,PASS,PASS,,,1337.1,1209.0
+NW-03,natural_english_writing,medium,CASE 24,FAIL,PASS,PASS,,,1198.1,1210.3
+NW-04,natural_english_writing,difficult,,PASS,FAIL,FAIL,missing_required_any,missing_required_any,2329.7,1904.4
+NW-05,natural_english_writing,easy,,PASS,PASS,PASS,,,1134.8,1122.9
+NW-06,natural_english_writing,medium,,PASS,PASS,PASS,,,1785.1,1528.5
+NW-07,natural_english_writing,easy,,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,,,772.5,754.7
+NW-08,natural_english_writing,medium,,PASS,PASS,PASS,,,1032.9,1015.4
+NW-09,natural_english_writing,medium,,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,REQUIRES_HUMAN_REVIEW,,,2508.0,1669.2
+NW-10,natural_english_writing,difficult,,PASS,PASS,PASS,,,1611.6,1640.4
+AT-01,assumption_tracking,difficult,,PASS,PASS,PASS,,,10980.3,10831.2
+AT-02,assumption_tracking,medium,,PASS,PASS,PASS,,,4718.6,4755.4
+AT-03,assumption_tracking,difficult,,PASS,PASS,PASS,,,3636.4,2211.7
+AT-04,assumption_tracking,medium,,PASS,PASS,PASS,,,2906.0,3415.6
+AT-05,assumption_tracking,difficult,,PASS,PASS,PASS,,,3110.7,2119.2
+RG-01,rag_grounding,easy,,PASS,FAIL,FAIL,missing_required_any,missing_required_any,1404.1,5390.1
+RG-02,rag_grounding,easy,,PASS,FAIL,FAIL,missing_required_any,missing_required_any,2094.0,1132.3
+RG-03,rag_grounding,medium,,PASS,PASS,PASS,,,1881.6,1651.5
+RG-04,rag_grounding,difficult,,PASS,FAIL,FAIL,missing_required_any,missing_required_any,1199.1,1848.8
+RG-05,rag_grounding,difficult,,PASS,FAIL,FAIL,missing_required_all:elena vance;missing_required_all:march 14,missing_required_all:elena vance;missing_required_all:march 14,2649.7,2178.2
+HI-01,hinglish_input_understanding,difficult,CASE 10,FAIL,PASS,PASS,,,4538.6,4184.2
+HI-02,hinglish_input_understanding,easy,,PASS,PASS,PASS,,,815.7,776.4
+HI-03,hinglish_input_understanding,medium,,FAIL,PASS,PASS,,,2620.3,2780.5
+HI-04,hinglish_input_understanding,medium,,FAIL,PASS,PASS,,,2272.1,1649.8
+HI-05,hinglish_input_understanding,medium,,PASS,PASS,PASS,,,4354.3,5971.5

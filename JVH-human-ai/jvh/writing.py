@@ -97,6 +97,21 @@ _HINDI_NUMBER_WORDS: dict[str, int] = {
     "छह": 6, "सात": 7, "आठ": 8, "नौ": 9, "दस": 10,
     "teen": 3, "do": 2, "char": 4, "paanch": 5, "panch": 5, "ek": 1,
 }
+_ROMAN_HINDI_CONTEXT_RE = re.compile(
+    r"\b(?:hai|hain|nahi|nhi|mein|kya|bhi|sirf|bas|kul|bhai|yaar|rupay|rupee|"
+    r"din|log|baar|baat|samajh|karo|karenge|hoga|hogi|tha|thi|the|aur|ya|ghar|"
+    r"saal|mahine|ghante|minute|cheez|chiz|kaam|kitne|kitna|kitni|zyada|kam)\b",
+    re.I,
+)
+
+
+def _has_hindi_context(text: str) -> bool:
+    """Return True if text contains Devanagari or clear Roman Hindi/Hinglish markers."""
+    if not text:
+        return False
+    if any("\u0900" <= c <= "\u097f" for c in text):
+        return True
+    return bool(_ROMAN_HINDI_CONTEXT_RE.search(text))
 _HINDI_QUANT_ALL = re.compile(r"(?:सभी|सब|सारे|saare|sare|sabhi|sab)", re.I)
 _HINDI_TENTATIVE = re.compile(r"(?:शायद|संभवतः|हो\s+सकता|shayad|ho\s+sakta)", re.I)
 _HINDI_FIRM = re.compile(r"(?:पक्का|ज़रूर|निश्चित|जरूर|pakka|zaroor|jaroor)", re.I)
@@ -405,6 +420,7 @@ def _extract_numbers_and_words(text: str) -> tuple[str, ...]:
         return ()
     nums: list[str] = []
     stripped = _URL_RE.sub(" ", text)
+    hindi_ctx = _has_hindi_context(stripped)
     for m in re.finditer(r"\d+(?:[.,]\d+)?%?", stripped):
         nums.append(m.group(0).replace(",", ""))
     for m in re.finditer(r"\b([a-zA-Z]+)\b", stripped.lower()):
@@ -413,6 +429,9 @@ def _extract_numbers_and_words(text: str) -> tuple[str, ...]:
             val = _NUMBER_WORDS[w]
             nums.append(str(val) if val >= 0 else f"frac:{val}")
         elif w in _HINDI_NUMBER_WORDS:
+            # Avoid colliding English auxiliary verb "do" with Hindi numeral "do" (2).
+            if w == "do" and not hindi_ctx:
+                continue
             nums.append(str(_HINDI_NUMBER_WORDS[w]))
     for w, val in _HINDI_NUMBER_WORDS.items():
         if any("\u0900" <= c <= "\u097f" for c in w) and w in stripped:

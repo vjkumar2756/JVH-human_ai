@@ -1,0 +1,209 @@
+=== CMD: .venv/bin/python3 -m compileall -q jvh main.py app.py rag.py tests ===
+EXIT_COMPILE=0
+=== CMD: .venv/bin/python3 -m unittest tests/test_step01_qwen17b_fixes.py -v ===
+test_capabilities_clarifies_current_conversation_access (tests.test_step01_qwen17b_fixes.TestStep01Qwen17bFixes.test_capabilities_clarifies_current_conversation_access) ... ok
+test_default_model_is_qwen3_1_7b_and_env_overridable (tests.test_step01_qwen17b_fixes.TestStep01Qwen17bFixes.test_default_model_is_qwen3_1_7b_and_env_overridable) ... ok
+test_excerpt_queries_route_to_book_explicit (tests.test_step01_qwen17b_fixes.TestStep01Qwen17bFixes.test_excerpt_queries_route_to_book_explicit) ... ok
+test_quoted_dont_motivate_me_does_not_trigger_guard (tests.test_step01_qwen17b_fixes.TestStep01Qwen17bFixes.test_quoted_dont_motivate_me_does_not_trigger_guard) ... ok
+test_unquoted_no_motivation_still_triggers_guard (tests.test_step01_qwen17b_fixes.TestStep01Qwen17bFixes.test_unquoted_no_motivation_still_triggers_guard) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+EXIT_STEP01=0
+=== CMD: .venv/bin/python3 -m unittest discover -s tests ===
+............................................................................................................................................................................../home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbe60130>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbe60400>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbe604f0>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbe61030>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbe614e0>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbe618a0>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbe61b70>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbe617b0>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbe61e40>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbe62c50>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbe62b60>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbe626b0>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbb8c040>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbb8e110>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbb8e200>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbb8e6b0>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbb8e7a0>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72acace8c8b0>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72acace8de40>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbb993790>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbb993f10>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbb993a60>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbb993e20>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab50040>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab50310>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab504f0>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab507c0>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab50d60>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab506d0>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab51210>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab50e50>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab51120>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab515d0>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab51990>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab513f0>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab51b70>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab52200>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab51d50>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/jvh/observability.py:407: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbab525c0>
+  enabled = os.environ.get("JVH_TELEMETRY_ENABLED", "0").strip() == "1"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...............................................................................................................................................................................................................................................................F..................<frozen importlib._bootstrap>:491: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72acacbf86d0>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<frozen importlib._bootstrap>:491: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72acacbc8f40>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<frozen importlib._bootstrap>:491: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72acacbf9120>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<frozen importlib._bootstrap>:491: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbb8e110>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<frozen importlib._bootstrap>:491: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbb8c7c0>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<frozen importlib._bootstrap>:491: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x72abbbb8e020>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+............
+======================================================================
+FAIL: test_02_sqlite_pooling_reuses_connection_and_zero_resource_warnings (test_phase24_optimization.TestPhase24Optimization.test_02_sqlite_pooling_reuses_connection_and_zero_resource_warnings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vijay/JVH_AI/JVH-human_ai/JVH-human-ai/tests/test_phase24_optimization.py", line 88, in test_02_sqlite_pooling_reuses_connection_and_zero_resource_warnings
+    self.assertEqual(len(rw), 0, f"ResourceWarnings: {[str(w.message) for w in rw]}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 62 != 0 : ResourceWarnings: ['unclosed database in <sqlite3.Connection object at 0x72abbab523e0>', 'unclosed database in <sqlite3.Connection object at 0x72abbb993f10>', 'unclosed database in <sqlite3.Connection object at 0x72abbb993c40>', 'unclosed database in <sqlite3.Connection object at 0x72abbb993b50>', 'unclosed database in <sqlite3.Connection object at 0x72abbbb8e7a0>', 'unclosed database in <sqlite3.Connection object at 0x72abbbb8c040>', 'unclosed database in <sqlite3.Connection object at 0x72abbbb8e5c0>', 'unclosed database in <sqlite3.Connection object at 0x72abbbb8de40>', 'unclosed database in <sqlite3.Connection object at 0x72abbbb8e200>', 'unclosed database in <sqlite3.Connection object at 0x72abbbb8dd50>', 'unclosed database in <sqlite3.Connection object at 0x72abbbb8d120>', 'unclosed database in <sqlite3.Connection object at 0x72abbbe62b60>', 'unclosed database in <sqlite3.Connection object at 0x72abbbe62c50>', 'unclosed database in <sqlite3.Connection object at 0x72abbbe625c0>', 'unclosed database in <sqlite3.Connection object at 0x72abbbe61e40>', 'unclosed database in <sqlite3.Connection object at 0x72abbbe62020>', 'unclosed database in <sqlite3.Connection object at 0x72abbbe61b70>', 'unclosed database in <sqlite3.Connection object at 0x72abbbe61990>', 'unclosed database in <sqlite3.Connection object at 0x72abbbe606d0>', 'unclosed database in <sqlite3.Connection object at 0x72abbbe60040>', 'unclosed database in <sqlite3.Connection object at 0x72abbab514e0>', 'unclosed database in <sqlite3.Connection object at 0x72abbab522f0>', 'unclosed database in <sqlite3.Connection object at 0x72abbab52020>', 'unclosed database in <sqlite3.Connection object at 0x72abbab51e40>', 'unclosed database in <sqlite3.Connection object at 0x72abbab52200>', 'unclosed database in <sqlite3.Connection object at 0x72abbab517b0>', 'unclosed database in <sqlite3.Connection object at 0x72abbab516c0>', 'unclosed database in <sqlite3.Connection object at 0x72abbab515d0>', 'unclosed database in <sqlite3.Connection object at 0x72abbab51120>', 'unclosed database in <sqlite3.Connection object at 0x72abbab506d0>', 'unclosed database in <sqlite3.Connection object at 0x72abbab50b80>', 'unclosed database in <sqlite3.Connection object at 0x72abbab509a0>', 'unclosed database in <sqlite3.Connection object at 0x72abbab50a90>', 'unclosed database in <sqlite3.Connection object at 0x72abbab505e0>', 'unclosed database in <sqlite3.Connection object at 0x72abbab50310>', 'unclosed database in <sqlite3.Connection object at 0x72abbab50220>', 'unclosed database in <sqlite3.Connection object at 0x72abbab50400>', 'unclosed database in <sqlite3.Connection object at 0x72abbab53100>', 'unclosed database in <sqlite3.Connection object at 0x72abbab534c0>', 'unclosed database in <sqlite3.Connection object at 0x72abbab536a0>', 'unclosed database in <sqlite3.Connection object at 0x72abbab53880>', 'unclosed database in <sqlite3.Connection object at 0x72abbab53a60>', 'unclosed database in <sqlite3.Connection object at 0x72abbab53c40>', 'unclosed database in <sqlite3.Connection object at 0x72abbab53e20>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa18040>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa18220>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa186d0>', 'unclosed database in <sqlite3.Connection object at 0x72acacb30e50>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa187c0>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa185e0>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa19210>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa193f0>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa196c0>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa195d0>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa19b70>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa194e0>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa198a0>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa1a200>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa1ae30>', 'unclosed database in <sqlite3.Connection object at 0x72abbaa1a020>', 'unclosed database in <sqlite3.Connection object at 0x72abba904400>', 'unclosed database in <sqlite3.Connection object at 0x72abba904a90>']
+
+----------------------------------------------------------------------
+Ran 460 tests in 5.746s
+
+FAILED (failures=1)
+[r0 VAL-SOC-01        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-SOC-02        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-TOP-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-INT-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-HNG-01        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-MTH-01        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-SOC-01        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-SOC-02        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-TOP-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-INT-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-SOC-01        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-SOC-02        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-TOP-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-INT-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-SOC-01        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-SOC-02        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-TOP-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-INT-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-SOC-01        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-SOC-02        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-TOP-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-INT-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-SOC-01        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-SOC-02        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-TOP-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-SOC-01        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-SOC-02        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-TOP-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-SOC-01        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-SOC-02        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-TOP-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-INT-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-HNG-01        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-SOC-01        ] obj=PASS     leg=PASS     1.0ms ret=0 []
+[r0 VAL-SOC-02        ] obj=PASS     leg=PASS     1.0ms ret=0 []
+[r0 VAL-TOP-01        ] obj=FAIL     leg=FAIL     1.0ms ret=0 ['instruction_violation']
+[r0 VAL-INT-01        ] obj=FAIL     leg=FAIL     1.0ms ret=0 ['instruction_violation']
+[r0 VAL-SOC-01        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-SOC-02        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-TOP-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+[r0 VAL-SOC-01        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-SOC-02        ] obj=PASS     leg=PASS     0.1ms ret=0 []
+[r0 VAL-TOP-01        ] obj=FAIL     leg=FAIL     0.1ms ret=0 ['instruction_violation']
+EXIT_TESTS=1
+=== CMD: .venv/bin/python3 -m unittest test_profile_memory.py ===
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.003s
+
+OK
+EXIT_LEGACY=0

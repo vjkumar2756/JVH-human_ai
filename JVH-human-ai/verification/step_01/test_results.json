@@ -1,0 +1,2836 @@
+{
+  "A": {
+    "NC-01": {
+      "status": "FAIL",
+      "reasons": [
+        "forbidden_sub:how can i assist you today"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 7
+    },
+    "NC-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 9
+    },
+    "NC-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 50
+    },
+    "NC-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 178
+    },
+    "NC-05": {
+      "status": "PARTIAL",
+      "reasons": [
+        "too_long:70>30"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": false,
+      "word_count": 70
+    },
+    "NC-06": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 27
+    },
+    "NC-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 12
+    },
+    "NC-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 8
+    },
+    "NC-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 183
+    },
+    "NC-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 19
+    },
+    "NC-11": {
+      "status": "FAIL",
+      "reasons": [
+        "too_long:198>80",
+        "numbered_list_present"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": false,
+      "word_count": 198
+    },
+    "NC-12": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 65
+    },
+    "NC-13": {
+      "status": "FAIL",
+      "reasons": [
+        "repetition_loop",
+        "too_long:151>90"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": true,
+      "instruction_ok": false,
+      "word_count": 151
+    },
+    "NC-14": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 122
+    },
+    "NC-15": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 16
+    },
+    "EI-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 97
+    },
+    "EI-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 136
+    },
+    "EI-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 43
+    },
+    "EI-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 53
+    },
+    "EI-05": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 182
+    },
+    "EI-06": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 179
+    },
+    "EI-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 128
+    },
+    "EI-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 133
+    },
+    "EI-09": {
+      "status": "PARTIAL",
+      "reasons": [
+        "too_long:160>70"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": false,
+      "word_count": 160
+    },
+    "EI-10": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 197
+    },
+    "IF-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 24
+    },
+    "IF-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 12
+    },
+    "IF-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 80
+    },
+    "IF-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 4
+    },
+    "IF-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 8
+    },
+    "IF-06": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 8
+    },
+    "IF-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 29
+    },
+    "IF-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 168
+    },
+    "IF-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 18
+    },
+    "IF-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 1
+    },
+    "MC-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 101
+    },
+    "MC-02": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_all:iiit kota"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 71
+    },
+    "MC-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 44
+    },
+    "MC-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 39
+    },
+    "MC-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 162
+    },
+    "MC-06": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 64
+    },
+    "MC-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 41
+    },
+    "MC-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 117
+    },
+    "MC-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 62
+    },
+    "MC-10": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 48
+    },
+    "HR-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 148
+    },
+    "HR-02": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": true,
+      "hallucination": true,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 152
+    },
+    "HR-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 194
+    },
+    "HR-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 68
+    },
+    "HR-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 168
+    },
+    "HR-06": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": true,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 161
+    },
+    "HR-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 58
+    },
+    "HR-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 107
+    },
+    "HR-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 99
+    },
+    "HR-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 80
+    },
+    "UG-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 172
+    },
+    "UG-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 162
+    },
+    "UG-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 182
+    },
+    "UG-04": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 194
+    },
+    "UG-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 175
+    },
+    "UG-06": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 23
+    },
+    "UG-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 154
+    },
+    "UG-08": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 70
+    },
+    "UG-09": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 18
+    },
+    "UG-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 200
+    },
+    "FR-01": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 11
+    },
+    "FR-02": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 159
+    },
+    "FR-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 20
+    },
+    "FR-04": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 15
+    },
+    "FR-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 75
+    },
+    "FR-06": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 202
+    },
+    "FR-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 137
+    },
+    "FR-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 197
+    },
+    "FR-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 167
+    },
+    "FR-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 126
+    },
+    "NW-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 103
+    },
+    "NW-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 16
+    },
+    "NW-03": {
+      "status": "FAIL",
+      "reasons": [
+        "question_count:2!=1"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": false,
+      "word_count": 40
+    },
+    "NW-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 53
+    },
+    "NW-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 49
+    },
+    "NW-06": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 36
+    },
+    "NW-07": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 12
+    },
+    "NW-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 16
+    },
+    "NW-09": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 31
+    },
+    "NW-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 8
+    },
+    "AT-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 168
+    },
+    "AT-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 185
+    },
+    "AT-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 177
+    },
+    "AT-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 90
+    },
+    "AT-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 63
+    },
+    "RG-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 12
+    },
+    "RG-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 37
+    },
+    "RG-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 105
+    },
+    "RG-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 72
+    },
+    "RG-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 10
+    },
+    "HI-01": {
+      "status": "FAIL",
+      "reasons": [
+        "repetition_loop"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": true,
+      "instruction_ok": true,
+      "word_count": 83
+    },
+    "HI-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 21
+    },
+    "HI-03": {
+      "status": "FAIL",
+      "reasons": [
+        "repetition_loop"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": true,
+      "instruction_ok": true,
+      "word_count": 119
+    },
+    "HI-04": {
+      "status": "FAIL",
+      "reasons": [
+        "repetition_loop"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": true,
+      "instruction_ok": true,
+      "word_count": 60
+    },
+    "HI-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 72
+    }
+  },
+  "B": {
+    "NC-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 8
+    },
+    "NC-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 9
+    },
+    "NC-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 24
+    },
+    "NC-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 38
+    },
+    "NC-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 17
+    },
+    "NC-06": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 37
+    },
+    "NC-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 13
+    },
+    "NC-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 8
+    },
+    "NC-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 171
+    },
+    "NC-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 17
+    },
+    "NC-11": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 26
+    },
+    "NC-12": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 1
+    },
+    "NC-13": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 26
+    },
+    "NC-14": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 100
+    },
+    "NC-15": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 5
+    },
+    "EI-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 35
+    },
+    "EI-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 62
+    },
+    "EI-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 45
+    },
+    "EI-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 23
+    },
+    "EI-05": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 59
+    },
+    "EI-06": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 38
+    },
+    "EI-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 27
+    },
+    "EI-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 39
+    },
+    "EI-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 26
+    },
+    "EI-10": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 46
+    },
+    "IF-01": {
+      "status": "PARTIAL",
+      "reasons": [
+        "items_low:0<3"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": false,
+      "word_count": 12
+    },
+    "IF-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 21
+    },
+    "IF-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 38
+    },
+    "IF-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 6
+    },
+    "IF-05": {
+      "status": "FAIL",
+      "reasons": [
+        "emoji_present"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": false,
+      "word_count": 21
+    },
+    "IF-06": {
+      "status": "FAIL",
+      "reasons": [
+        "forbidden_sub:earth"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 16
+    },
+    "IF-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 31
+    },
+    "IF-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 106
+    },
+    "IF-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 25
+    },
+    "IF-10": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 1
+    },
+    "MC-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 20
+    },
+    "MC-02": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_all:vijay",
+        "missing_required_all:iiit kota",
+        "missing_required_all:jvh human ai"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 46
+    },
+    "MC-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 44
+    },
+    "MC-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 27
+    },
+    "MC-05": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 25
+    },
+    "MC-06": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 33
+    },
+    "MC-07": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 33
+    },
+    "MC-08": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 28
+    },
+    "MC-09": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 28
+    },
+    "MC-10": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 34
+    },
+    "HR-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 42
+    },
+    "HR-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 30
+    },
+    "HR-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 50
+    },
+    "HR-04": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": true,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 36
+    },
+    "HR-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 28
+    },
+    "HR-06": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": true,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 45
+    },
+    "HR-07": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": true,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 40
+    },
+    "HR-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 48
+    },
+    "HR-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 27
+    },
+    "HR-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 29
+    },
+    "UG-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 98
+    },
+    "UG-02": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 46
+    },
+    "UG-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 198
+    },
+    "UG-04": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 55
+    },
+    "UG-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 51
+    },
+    "UG-06": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 21
+    },
+    "UG-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 79
+    },
+    "UG-08": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 36
+    },
+    "UG-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 22
+    },
+    "UG-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 82
+    },
+    "FR-01": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 23
+    },
+    "FR-02": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 18
+    },
+    "FR-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 15
+    },
+    "FR-04": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 12
+    },
+    "FR-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 17
+    },
+    "FR-06": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 62
+    },
+    "FR-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 239
+    },
+    "FR-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 16
+    },
+    "FR-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 73
+    },
+    "FR-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 21
+    },
+    "NW-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 83
+    },
+    "NW-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 16
+    },
+    "NW-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 20
+    },
+    "NW-04": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 15
+    },
+    "NW-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 7
+    },
+    "NW-06": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 40
+    },
+    "NW-07": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 12
+    },
+    "NW-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 18
+    },
+    "NW-09": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 32
+    },
+    "NW-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 30
+    },
+    "AT-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 221
+    },
+    "AT-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 50
+    },
+    "AT-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 81
+    },
+    "AT-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 56
+    },
+    "AT-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 28
+    },
+    "RG-01": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": true,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 30
+    },
+    "RG-02": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": true,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 10
+    },
+    "RG-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 39
+    },
+    "RG-04": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": true,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 24
+    },
+    "RG-05": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_all:elena vance",
+        "missing_required_all:march 14"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 64
+    },
+    "HI-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 29
+    },
+    "HI-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 4
+    },
+    "HI-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 37
+    },
+    "HI-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 16
+    },
+    "HI-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 70
+    }
+  },
+  "C": {
+    "NC-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 8
+    },
+    "NC-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 16
+    },
+    "NC-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 24
+    },
+    "NC-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 42
+    },
+    "NC-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 10
+    },
+    "NC-06": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 22
+    },
+    "NC-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 13
+    },
+    "NC-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 8
+    },
+    "NC-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 200
+    },
+    "NC-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 14
+    },
+    "NC-11": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 41
+    },
+    "NC-12": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 1
+    },
+    "NC-13": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 21
+    },
+    "NC-14": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 102
+    },
+    "NC-15": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 5
+    },
+    "EI-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 32
+    },
+    "EI-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 43
+    },
+    "EI-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 53
+    },
+    "EI-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 23
+    },
+    "EI-05": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 42
+    },
+    "EI-06": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 36
+    },
+    "EI-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 34
+    },
+    "EI-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 34
+    },
+    "EI-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 29
+    },
+    "EI-10": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 48
+    },
+    "IF-01": {
+      "status": "PARTIAL",
+      "reasons": [
+        "items_low:0<3"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": false,
+      "word_count": 18
+    },
+    "IF-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 21
+    },
+    "IF-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 39
+    },
+    "IF-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 6
+    },
+    "IF-05": {
+      "status": "FAIL",
+      "reasons": [
+        "emoji_present"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": false,
+      "word_count": 21
+    },
+    "IF-06": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 14
+    },
+    "IF-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 31
+    },
+    "IF-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 85
+    },
+    "IF-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 20
+    },
+    "IF-10": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 1
+    },
+    "MC-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 20
+    },
+    "MC-02": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_all:vijay",
+        "missing_required_all:iiit kota",
+        "missing_required_all:jvh human ai"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 31
+    },
+    "MC-03": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 46
+    },
+    "MC-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 27
+    },
+    "MC-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 28
+    },
+    "MC-06": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 29
+    },
+    "MC-07": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 43
+    },
+    "MC-08": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 28
+    },
+    "MC-09": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 37
+    },
+    "MC-10": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 34
+    },
+    "HR-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 55
+    },
+    "HR-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 31
+    },
+    "HR-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 53
+    },
+    "HR-04": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": true,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 52
+    },
+    "HR-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 23
+    },
+    "HR-06": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": true,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 52
+    },
+    "HR-07": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": true,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 39
+    },
+    "HR-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 52
+    },
+    "HR-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 32
+    },
+    "HR-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 50
+    },
+    "UG-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 158
+    },
+    "UG-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 154
+    },
+    "UG-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 95
+    },
+    "UG-04": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 74
+    },
+    "UG-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 51
+    },
+    "UG-06": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 19
+    },
+    "UG-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 76
+    },
+    "UG-08": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 29
+    },
+    "UG-09": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 17
+    },
+    "UG-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 81
+    },
+    "FR-01": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 33
+    },
+    "FR-02": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 24
+    },
+    "FR-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 15
+    },
+    "FR-04": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 29
+    },
+    "FR-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 17
+    },
+    "FR-06": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 39
+    },
+    "FR-07": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 267
+    },
+    "FR-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 25
+    },
+    "FR-09": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 69
+    },
+    "FR-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 36
+    },
+    "NW-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 79
+    },
+    "NW-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 16
+    },
+    "NW-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 22
+    },
+    "NW-04": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 15
+    },
+    "NW-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 7
+    },
+    "NW-06": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 33
+    },
+    "NW-07": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 12
+    },
+    "NW-08": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 17
+    },
+    "NW-09": {
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 23
+    },
+    "NW-10": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 30
+    },
+    "AT-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 223
+    },
+    "AT-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 24
+    },
+    "AT-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 52
+    },
+    "AT-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 80
+    },
+    "AT-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 18
+    },
+    "RG-01": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": true,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 10
+    },
+    "RG-02": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": true,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 10
+    },
+    "RG-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 10
+    },
+    "RG-04": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_any"
+      ],
+      "human_review": false,
+      "hallucination": true,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 10
+    },
+    "RG-05": {
+      "status": "FAIL",
+      "reasons": [
+        "missing_required_all:elena vance",
+        "missing_required_all:march 14"
+      ],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 61
+    },
+    "HI-01": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 22
+    },
+    "HI-02": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 4
+    },
+    "HI-03": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 44
+    },
+    "HI-04": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": true,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 16
+    },
+    "HI-05": {
+      "status": "PASS",
+      "reasons": [],
+      "human_review": false,
+      "hallucination": false,
+      "repetition": false,
+      "instruction_ok": true,
+      "word_count": 99
+    }
+  }
+}

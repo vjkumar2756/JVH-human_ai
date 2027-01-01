@@ -1,0 +1,60 @@
+{
+  "timestamp_utc": "2027-01-01T17:02:35Z",
+  "git_branch": "main",
+  "git_commit_base": "760b66694eb1f6ff157b87a92cc0ea97795c4a3e",
+  "active_model": "qwen3:1.7b",
+  "model_digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+  "test_suite_sha256": "fa0892ef66be8bee9de8981863f9e47e972d70a24d5a4aaf59be1dc7e6f21a6a",
+  "attempted_scenarios": 100,
+  "completed_scenarios": {
+    "A": 100,
+    "B": 100,
+    "C": 100
+  },
+  "executed_commands": [
+    ".venv/bin/python3 verification/step_01/build_suite_100.py",
+    ".venv/bin/python3 verification/step_01/run_step01_eval.py --config A --out verification/step_01/raw_base_qwen17b.jsonl",
+    ".venv/bin/python3 verification/step_01/run_step01_eval.py --config B --out verification/step_01/raw_jvh_before.jsonl",
+    ".venv/bin/python3 verification/step_01/run_step01_eval.py --config C --out verification/step_01/raw_jvh_after.jsonl",
+    ".venv/bin/python3 verification/step_01/run_hw_bench.py",
+    ".venv/bin/python3 verification/step_01/score_step01.py"
+  ],
+  "config_differences": "jvh/config.py default MODEL_NAME updated from qwen3:14b to qwen3:1.7b; B & C matched at JVH_MODEL=qwen3:1.7b, temp=0.0, seed=42, num_ctx=4096, think=False.",
+  "known_limitations": [
+    "S01-GAP-01: MC-* recall over-refusal in general_knowledge mode",
+    "S01-GAP-02: RG-* strict_book RetrieveFn schema mismatch",
+    "S01-GAP-05: 1 pre-existing GC ResourceWarning leak in test_phase24_optimization.test_02 (passes 7/7 standalone)",
+    "S01-GAP-07: tokens_per_second null in B/C metrics dict",
+    "57/100 human-review-flagged scenarios remain ungraded by humans"
+  ],
+  "file_sha256": {
+    "STEP_01_CHANGES.diff": "6b9975251d3c454c5c9bed33e399ec7363671d64d39a870d8ab85711fe89f3e9",
+    "STEP_01_FAILED_CASES.md": "d197c67e98b6afda93ed1ffd834711aee82d81411d91215db6df66d67af8ea11",
+    "STEP_01_REGRESSIONS.md": "f315f5b7ea420ecba3bf2ab45c6dadf833b9822c6791cbcfa4671826eb4d31f1",
+    "STEP_01_REMAINING_GAPS.md": "8bee1954bf50536430f11d3531b8ad72902068e7c8194cf4589ef303bc058999",
+    "STEP_01_VERIFICATION_REPORT.md": "c62459bb73d945541123bafcd0c226a965c6f9feb2e6225928d38b471a6d8df4",
+    "STEP_02_RECOMMENDATIONS.md": "b323921d88f9236400c80c4611b2270c79c96041ea95dfdbe1c3e435a05dd023",
+    "automated_test_output.txt": "3f2485ac96dbc389f374169340dccc6d9af9a87033a7e399ba69903d5a00477c",
+    "automated_tests_after.txt": "6daffadf12aa251b9122053a92db0ff490a0ace448de171d472219e5887f9cee",
+    "automated_tests_before.txt": "bd5a304ed01e1ffb6e861cb89aed81bbd70d012dd15e8cd213e614c8da80b996",
+    "baseline_after.jsonl": "923c19cb623e1e1adae6fee853927caeb0cc355ddf0df2474a821e6b1dcdd239",
+    "baseline_before.jsonl": "4cc0cfdb096f08b84447e1be16e0e2acbb0472614628198c2747c96d7adcd90c",
+    "before_after_comparison.csv": "41b3dc69c38e02930f35ebee146ed0b88635ea3e11055c07c45c59659772e5c3",
+    "behavioural_test_results.json": "3320263e81471a38f0a1cfa35903e70b1190ec244a8dfad1cd346f804bd1989f",
+    "build_suite_100.py": "147994c423eb198d94daa85ffe1fd0a435edee9e92f93cc16cbe93e5aea99483",
+    "category_metrics.json": "6294e9ed96c5e10acec86776ba69d9725753029b7a27cb35416da9c101614bfe",
+    "hardware_info.txt": "0d136209eb3c5fe0d4a7f0aa47845b65fa8629c9ba5059812853b828886bae48",
+    "model_benchmark.json": "79f24731241c436c87098bf857982a70ed78ae387d1d7c128ec757817e579ee4",
+    "raw_base_qwen17b.jsonl": "bd6204275eba19e774d7ca1dcf515f5e0e6095b17a77fd39b955b8eb43b9c7e0",
+    "raw_jvh_after.jsonl": "00867ddf9897005aebb0106f5c696333417ad5cc65c90f3bfca94313ea55fa56",
+    "raw_jvh_before.jsonl": "6221f790c176c5c4605932926470305c9b0bc82a0d0ba9051887172656d6721a",
+    "real_ollama_integration_tests.txt": "b54bc883f28fc253171f1e82b766cf91439ea28aa5c53f756a0c42635f89a4d9",
+    "reproduce.sh": "cb16c4ba92159af6f69c6117d8aeb1fbf1fb71c56b9b8a290ef31b87d510d0a3",
+    "run_hw_bench.py": "c257b2e9998a6ada6f1217cff8b84a714c0a3363336b53db87b306d222ab1119",
+    "run_step01_eval.py": "33ece2815727f2f65ed161f31c6e35d88548b71224d575587282115df1fbcf21",
+    "runtime_configuration.json": "a550edbd200ee69e0170e844a8ab9097a587d0cf3f7a81a9445518f0e0624915",
+    "score_step01.py": "eff17e8967aaaef5f505694659d1259ddfa37ae5b2f1e2a55d631c3ad1bd1289",
+    "test_results.json": "87c2d13f63500afa2d1f57f302983c1655509457f2df16a860ba7cae27c595c4",
+    "test_suite_100.jsonl": "fa0892ef66be8bee9de8981863f9e47e972d70a24d5a4aaf59be1dc7e6f21a6a"
+  }
+}

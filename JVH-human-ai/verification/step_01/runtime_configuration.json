@@ -1,0 +1,24 @@
+{
+  "active_model": "qwen3:1.7b",
+  "model_digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+  "quantization": "Q4_K_M",
+  "parameter_size": "2.0B (active tag: qwen3:1.7b)",
+  "size_bytes": 1359293444,
+  "context_length_supported": 40960,
+  "effective_num_ctx": 4096,
+  "think_default": false,
+  "model_default_thinking_level": true,
+  "stop_tokens": ["<|im_start|>", "<|im_end|>"],
+  "template_source": "go_template",
+  "ollama_host": "http://localhost:11434",
+  "ollama_version": "0.40.26",
+  "embedder_installed_ollama": "all-minilm:latest (1b226e2802db, 45 MB)",
+  "embedder_active_rag": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 (384 dims, CPU)",
+  "matched_eval_sampling": {
+    "temperature": 0.0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "think": false
+  },
+  "baseline_vs_after_config_diff": "Default MODEL_NAME in jvh/config.py changed from qwen3:14b (not installed on this host) to qwen3:1.7b (installed). Both Config B and Config C executed with identical JVH_MODEL=qwen3:1.7b, temperature=0.0, seed=42, num_ctx=4096, think=False."
+}

@@ -56,6 +56,7 @@ class CapabilityRegistry:
 
         return (
             f"Capabilities: available=[{', '.join(enabled)}]; "
-            f"NOT available (never claim you have or used these)=[{', '.join(disabled)}]."
+            f"NOT available (never claim you have or used these)=[{', '.join(disabled)}]. "
+            "You DO have access to what the user explicitly told you earlier in this current conversation."
         )
 

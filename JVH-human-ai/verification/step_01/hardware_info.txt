@@ -1,0 +1,63 @@
+=== DATE ===
+2027-01-01T16:32:09Z
+=== GIT BRANCH & HEAD ===
+main
+760b66694eb1f6ff157b87a92cc0ea97795c4a3e
+=== GIT STATUS ===
+?? JVH-human-ai/day-6_adaptive_verification_agent.md
+?? JVH-human-ai/verification/step_01/hardware_info.txt
+=== OLLAMA VERSION ===
+ollama version is 0.40.26
+=== OLLAMA LIST ===
+NAME                 ID              SIZE      MODIFIED   
+all-minilm:latest    1b226e2802db    45 MB     4 days ago    
+qwen3:1.7b           8f68893c685c    1.4 GB    4 days ago    
+=== OLLAMA PS ===
+NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL 
+=== PYTHON ===
+Python 3.14.4
+Python 3.14.4
+=== FREE -H ===
+               total        used        free      shared  buff/cache   available
+Mem:            14Gi       5.5Gi       2.7Gi       1.0Gi       7.9Gi       9.3Gi
+Swap:          4.0Gi       260Mi       3.7Gi
+=== DF -H ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  128G   91G   31G  76% /
+/dev/nvme0n1p5  128G   91G   31G  76% /
+=== LSCPU ===
+Architecture:                            x86_64
+CPU(s):                                  22
+On-line CPU(s) list:                     0-21
+Model name:                              Intel(R) Core(TM) Ultra 7 155H
+Thread(s) per core:                      2
+Core(s) per socket:                      16
+Socket(s):                               1
+CPU(s) scaling MHz:                      48%
+CPU max MHz:                             4800.0000
+CPU min MHz:                             400.0000
+L1d cache:                               544 KiB (14 instances)
+L1i cache:                               896 KiB (14 instances)
+L2 cache:                                18 MiB (9 instances)
+L3 cache:                                24 MiB (1 instance)
+NUMA node0 CPU(s):                       0-21
+=== LSPCI (GPU) ===
+0000:00:02.0 VGA compatible controller: Intel Corporation Meteor Lake-P [Intel Arc Graphics] (rev 08)
+=== SOURCE FILE SHA256 ===
+9a62633588e9c61d74b1e41308e270796c6081e00e1e2476609c71767dc5bd1b  main.py
+9113f8aff730f0b3167d6fda54f240082506b338bd03145f07ec6a8cf5e0ca30  app.py
+5bc423c2747f3a1229230ab68ed81ef82c7df6f5b814047cb1c0baed0f343e17  rag.py
+fbdbd9d997e0f269c4b7aa85779fe17a11a522d8b2d8f07bd8838d598f3d70fe  retrieval.py
+8e010c028774b258e6ec085dc6af5743317e424e73bc286beacb7f581093edef  memory.py
+c0c6b6cf60bea73896b5d437b5c8711f2d5d9781abc3019af871e44a615e0f42  continuation.py
+1bfaac057e35c93f17e7a93f51bcfbb1ec792ffec022304f08433f18f97a8cff  conversation_style.py
+29788364866fe1542a55eee04e59b209576e530e3c04e084aea3a76b00891e44  book_intelligence.py
+9dd9c9381425d3c837990b66c47fe8bebee1b69f2762cfb9c7414f902bf7e3c0  jvh/config.py
+f1699a76a17d2095563c372a6966ab75ca68bc6bd28a0fc4e5821e4b02465a9d  jvh/pipeline.py
+91ed5aa90668a2bd2837e4f59a02c5797219fc2bc0675e9bba54733114687136  jvh/router.py
+7745ec019bff1f1dcc7fa25186a3e9faae950fa136c5612f5368983fcb65b3dd  jvh/prompts.py
+91e27728812f1a3ccc207c18c4d79dab52300d8239b92a3963897a6431585780  jvh/validators.py
+04f464b1c8be7458a79c4011a49e8839b33abacd5c894c21d64faeda6cc70ac2  jvh/memory.py
+ad7b6c838d21f783b4c2e15ef302e5d1dce0f4eb0cae5c903ceb46b0cfc1fa24  jvh/language.py
+a0cac9edbe847670c6ef1bb76f292433b83f8e27951a35d47fb1b6974ba0a163  jvh/tools.py
+72a8c382697c425af2aa5982dd243349ef461d2ca2f538f5a55c15f49712204b  jvh/doctor.py

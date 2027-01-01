@@ -1,0 +1,5 @@
+=== REAL OLLAMA INTEGRATION TESTS (qwen3:1.7b) ===
+CONFIG_MODEL: qwen3:1.7b NUM_CTX: 4096 THINK: False
+TEST1_GREET: "Hey there! What's on your mind? 🌟" mode= greeting
+TEST2_MEM: 'Your favorite programming language is Go.' mode= general_knowledge
+TEST3_RAG: 'I could not find this information in the uploaded book.' mode= book_question ret= book_explicit

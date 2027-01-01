@@ -14,7 +14,11 @@ MEMORY_DB_PATH = DATA_DIR / "memory.db"
 CONVERSATIONS_DIR = PROJECT_ROOT / "conversations"
 
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
-MODEL_NAME = os.environ.get("JVH_MODEL", "qwen3:14b")
+MODEL_NAME = os.environ.get("JVH_MODEL", "qwen3:1.7b")
+CRITIC_MODE = os.environ.get("JVH_CRITIC_MODE", "off").strip().lower()
+if CRITIC_MODE not in ("off", "shadow", "manual"):
+    CRITIC_MODE = "off"
+CRITIC_DEBUG = os.environ.get("JVH_CRITIC_DEBUG", "0").strip() == "1"
 REQUEST_TIMEOUT_S = float(os.environ.get("JVH_TIMEOUT_S", "180.0"))
 KEEP_ALIVE = os.environ.get("JVH_KEEP_ALIVE", "5m")
 
@@ -33,14 +37,14 @@ MAX_GROUNDING_RETRIES = 1  # Bounded corrective generation limit for factual/cit
 
 # Dynamic generation budgets (mode -> (num_predict, temperature))
 MODE_BUDGETS: dict[str, tuple[int, float]] = {
-    "greeting": (64, 0.55),
-    "farewell": (64, 0.45),
-    "acknowledgment": (64, 0.4),
+    "greeting": (32, 0.5),
+    "farewell": (32, 0.45),
+    "acknowledgment": (32, 0.4),
     "emotional_grief": (160, 0.3),
     "emotional_listen": (140, 0.35),
     "emotional_safety": (180, 0.2),
     "ambiguous": (100, 0.3),
-    "casual": (220, 0.45),
+    "casual": (110, 0.45),
     "advice": (384, 0.35),
     "general_knowledge": (384, 0.25),
     "technical": (512, 0.2),
@@ -111,6 +115,8 @@ class RuntimeConfig:
     resource_adaptation_enabled: bool = True
     cache_max_entries: int = 256
     min_free_ram_mb: float = MIN_FREE_RAM_MB
+    critic_mode: str = CRITIC_MODE
+    critic_debug: bool = CRITIC_DEBUG
     mode_budgets: dict[str, tuple[int, float]] = field(default_factory=lambda: dict(MODE_BUDGETS))
 
     def to_provenance_dict(self) -> dict[str, Any]:

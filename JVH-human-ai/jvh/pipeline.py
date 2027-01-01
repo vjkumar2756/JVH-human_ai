@@ -6,9 +6,13 @@ Shared by both CLI (`main.py`) and Streamlit UI (`app.py` / `rag.py`).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import heapq
 import inspect
+import os
+import queue
 import re
 import threading
+from collections import OrderedDict
 import time
 from typing import Any, Callable
 import uuid
@@ -426,6 +430,8 @@ class ConversationalPipeline:
             resource_adaptation_enabled=base_cfg.resource_adaptation_enabled,
             cache_max_entries=base_cfg.cache_max_entries,
             min_free_ram_mb=base_cfg.min_free_ram_mb,
+            critic_mode=base_cfg.critic_mode,
+            critic_debug=base_cfg.critic_debug,
             mode_budgets=dict(base_cfg.mode_budgets),
         )
         cfg_ok, cfg_errors, _ = validate_runtime_config(self.config)
@@ -539,7 +545,8 @@ class ConversationalPipeline:
             return None
 
     def close(self) -> None:
-        """Gracefully stop background maintenance worker and release derived in-memory index resources."""
+        """Gracefully stop background maintenance & critic workers and release resources."""
+        self._stop_critic_worker()
         if getattr(self, "background_worker", None) is not None:
             self.background_worker.stop()
         if getattr(self, "memory_index", None) is not None:
@@ -1804,6 +1811,7 @@ class ConversationalPipeline:
         project_id: str,
         doc_id: str,
         request_memory_consent: bool,
+        query: str | None = None,
     ) -> tuple[bool, int, bool, dict[str, str], str, list[str]]:
         """Read current consent, incomplete-deletion status, and authorized facts."""
         local_warnings: list[str] = []
@@ -1825,7 +1833,7 @@ class ConversationalPipeline:
                     require_consent=True,
                     request_permission=bool(request_memory_consent),
                 )
-                memory_block = format_memory_prompt_block(mems)
+                memory_block = format_memory_prompt_block(mems, query=query)
             except MemoryConsentError:
                 mems = {}
                 memory_block = ""
@@ -2538,16 +2546,441 @@ class ConversationalPipeline:
             )
         return resp
 
+    _CRITIC_QUEUE_MAX = max(1, int(os.environ.get("JVH_CRITIC_QUEUE_MAX", "16")))
+    _CRITIC_TTL_S = float(os.environ.get("JVH_CRITIC_TTL_S", "60.0"))
+    _CRITIC_IDLE_SECONDS = max(0.0, float(os.environ.get("JVH_CRITIC_IDLE_SECONDS", "5.0")))
+    _CRITIC_RESULTS_MAX = 32
+    _RISK_PRIORITY = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
+
+    def _critic_mode(self) -> str:
+        mode = (getattr(self.config, "critic_mode", None) or os.environ.get("JVH_CRITIC_MODE", "off")).strip().lower()
+        return mode if mode in ("off", "shadow", "manual") else "off"
+
+    @staticmethod
+    def _has_real_evidence(resp: ConversationResponse) -> bool:
+        ev_obj = getattr(resp, "evidence", None)
+        if ev_obj is None:
+            return False
+        if isinstance(ev_obj, (list, tuple)):
+            return len(ev_obj) > 0
+        return bool(getattr(ev_obj, "retrieval_used", False) or getattr(ev_obj, "sources", None))
+
+    @staticmethod
+    def _classify_critic_risk(request: ConversationRequest, resp: ConversationResponse) -> tuple[str, int, bool]:
+        """Classify verification risk -> (risk_label, numeric_priority, use_llm)."""
+        mode = (resp.mode or "").lower()
+        warnings = [str(w).lower() for w in (getattr(resp, "warnings", None) or ())]
+        msg_low = (request.message or "").lower()
+        ans_low = (resp.answer or "").lower()
+        has_ev = ConversationalPipeline._has_real_evidence(resp)
+        high_warn = any(
+            k in w for w in warnings for k in ("contradict", "unsupported", "citation", "privacy", "leak", "fabricat", "polarity", "safety")
+        )
+        if high_warn or mode in ("emotional_grief", "emotional_safety"):
+            return "CRITICAL", 0, True
+        if mode in ("greeting", "farewell", "acknowledgment", "deterministic_tool"):
+            return "LOW", 3, False
+        if (
+            mode in ("book_question", "book_discuss", "book_followup", "grammar_edit")
+            or has_ev
+            or "[page " in ans_low
+            or ("10." in ans_low and "/" in ans_low)
+            or any(k in msg_low for k in ("remember", "favorite", "actually", "forget", "doi", "source", "according to"))
+        ):
+            return "HIGH", 1, True
+        return "MEDIUM", 2, True
+
+    def _ensure_critic_state(self) -> None:
+        if hasattr(self, "_critic_lock"):
+            return
+        self._critic_lock = threading.Lock()
+        self._critic_cond = threading.Condition(self._critic_lock)
+        self._critic_heap: list[tuple[float, int, dict[str, Any]]] = []
+        self._critic_job_counter = 0
+        self._critic_queued_keys: set[tuple[tuple[str, str, str], str]] = set()
+        self._critic_results: OrderedDict[tuple[str, str, str], dict[str, Any]] = OrderedDict()
+        self._critic_turn_seq: dict[tuple[str, str, str], int] = {}
+        self._critic_worker: threading.Thread | None = None
+        self._critic_stop = threading.Event()
+        self._critic_fg_active = 0
+        self._critic_last_fg_ts = 0.0
+        self._critic_stats: dict[str, Any] = {
+            "total_turns": 0,
+            "eligible_turns": 0,
+            "queued": 0,
+            "deterministic_verified": 0,
+            "llm_requested": 0,
+            "completed": 0,
+            "deferred": 0,
+            "skipped": 0,
+            "expired": 0,
+            "failed": 0,
+            "high_priority_queued": 0,
+            "high_priority_completed": 0,
+            "skipped_by_reason": {},
+            "wait_ms_sum": 0.0,
+            "proc_ms_sum": 0.0,
+            "timed_count": 0,
+        }
+        self._critic_tls = threading.local()
+
+    def _inc_skip(self, reason: str) -> None:
+        # Caller MUST hold _critic_lock
+        self._critic_stats["skipped"] += 1
+        sbr = self._critic_stats["skipped_by_reason"]
+        sbr[reason] = sbr.get(reason, 0) + 1
+
+    def _start_critic_worker(self) -> None:
+        self._ensure_critic_state()
+        with self._critic_lock:
+            if self._critic_worker is not None and self._critic_worker.is_alive():
+                return
+            self._critic_stop.clear()
+            t = threading.Thread(target=self._critic_worker_loop, name="jvh-shadow-critic", daemon=True)
+            self._critic_worker = t
+            t.start()
+
+    def _stop_critic_worker(self) -> None:
+        if not hasattr(self, "_critic_lock"):
+            return
+        self._critic_stop.set()
+        with self._critic_cond:
+            self._critic_cond.notify_all()
+        w = getattr(self, "_critic_worker", None)
+        if w is not None and w.is_alive() and w is not threading.current_thread():
+            w.join(timeout=2.0)
+
+    def drain_critic(self, timeout_s: float = 15.0) -> bool:
+        """Wait up to `timeout_s` for queued background critic jobs to finish (used by tests/benchmarks)."""
+        self._ensure_critic_state()
+        deadline = time.time() + max(0.0, timeout_s)
+        while time.time() < deadline:
+            with self._critic_lock:
+                if not self._critic_heap and not getattr(self, "_critic_running_now", False):
+                    return True
+            time.sleep(0.05)
+        with self._critic_lock:
+            return not self._critic_heap and not getattr(self, "_critic_running_now", False)
+
+    def _store_critic_record(self, scope_key: tuple[str, str, str], seq: int, record: dict[str, Any]) -> None:
+        with self._critic_lock:
+            latest_seq = self._critic_turn_seq.get(scope_key, 0)
+            if seq < latest_seq:
+                return  # reject stale result
+            self._critic_results[scope_key] = record
+            self._critic_results.move_to_end(scope_key)
+            while len(self._critic_results) > self._CRITIC_RESULTS_MAX:
+                self._critic_results.popitem(last=False)
+
+    def _pop_best_job_locked(self, now: float, *, allow_llm: bool = True) -> dict[str, Any] | None:
+        """Pick highest effective-priority runnable job using aging (skips LLM jobs during idle wait)."""
+        if not self._critic_heap:
+            return None
+        best_idx = None
+        best_key = None
+        for idx, (_p, jid, job) in enumerate(self._critic_heap):
+            if not allow_llm and job.get("use_llm", False):
+                continue
+            age_s = max(0.0, now - job["enqueued_at"])
+            eff_p = job["priority"] - min(2.0, age_s / 10.0)
+            cand = (eff_p, jid)
+            if best_key is None or cand < best_key:
+                best_key = cand
+                best_idx = idx
+        if best_idx is None:
+            return None
+        _p, _jid, job = self._critic_heap.pop(best_idx)
+        heapq.heapify(self._critic_heap)
+        return job
+
+    def _critic_worker_loop(self) -> None:
+        while not self._critic_stop.is_set():
+            job = None
+            now = time.time()
+            with self._critic_cond:
+                while not self._critic_heap and not self._critic_stop.is_set():
+                    self._critic_cond.wait(timeout=0.3)
+                if self._critic_stop.is_set():
+                    break
+                if not self._critic_heap:
+                    continue
+                idle_elapsed = time.time() - getattr(self, "_critic_last_fg_ts", 0.0)
+                idle_wait = self._CRITIC_IDLE_SECONDS - idle_elapsed
+                allow_llm = (self._critic_fg_active == 0 and idle_wait <= 0.0)
+                job = self._pop_best_job_locked(now, allow_llm=allow_llm)
+                if job is None:
+                    # Only deferred LLM jobs remain in heap; wait briefly until idle window elapses
+                    self._critic_stats["deferred"] += 1
+                    self._critic_cond.wait(timeout=min(0.25, max(0.05, idle_wait if idle_wait > 0 else 0.15)))
+                    continue
+                # Check TTL expiration
+                if (now - job["enqueued_at"]) > self._CRITIC_TTL_S:
+                    self._critic_stats["expired"] += 1
+                    self._inc_skip("ttl_expired")
+                    self._critic_queued_keys.discard((job["scope_key"], job["turn_id"]))
+                    expired_job = job
+                    job = None
+                else:
+                    expired_job = None
+                    self._critic_queued_keys.discard((job["scope_key"], job["turn_id"]))
+                    self._critic_running_now = True
+
+            if expired_job is not None:
+                self._store_critic_record(expired_job["scope_key"], expired_job["seq"], {
+                    "mode": "SHADOW", "status": "EXPIRED", "risk": expired_job["risk"],
+                    "turn_id": expired_job["turn_id"], "doc_id": expired_job["doc_id"],
+                    "timestamp": time.time(), "elapsed_s": 0.0,
+                    "result": {"verdict": "UNVERIFIED", "factual_status": "UNKNOWN", "issues": ["Expired before worker became idle"]},
+                })
+                continue
+
+            if job is None:
+                continue
+
+            scope_key = job["scope_key"]
+            seq = job["seq"]
+            wait_ms = max(0.0, (time.time() - job["enqueued_at"]) * 1000.0)
+            t0 = time.perf_counter()
+            try:
+                self._store_critic_record(scope_key, seq, {
+                    "mode": "SHADOW", "status": "RUNNING", "risk": job["risk"],
+                    "turn_id": job["turn_id"], "doc_id": job["doc_id"],
+                    "timestamp": time.time(), "elapsed_s": None, "result": None,
+                })
+                self._critic_tls.active = True
+                import critic_agent as _ca
+
+                res = _ca.analyze_response(
+                    job["user_message"], job["answer"],
+                    history=job["history"], evidence=job["evidence"],
+                    model=self.config.model_name, host=self.config.ollama_host,
+                    use_llm=job["use_llm"],
+                )
+                proc_ms = (time.perf_counter() - t0) * 1000.0
+                elapsed_s = round(proc_ms / 1000.0, 3)
+                with self._critic_lock:
+                    self._critic_stats["completed"] += 1
+                    if job["use_llm"]:
+                        self._critic_stats["llm_requested"] += 1
+                    else:
+                        self._critic_stats["deterministic_verified"] += 1
+                    if job["priority"] <= 1:
+                        self._critic_stats["high_priority_completed"] += 1
+                    self._critic_stats["wait_ms_sum"] += wait_ms
+                    self._critic_stats["proc_ms_sum"] += proc_ms
+                    self._critic_stats["timed_count"] += 1
+                v_level = (
+                    "LLM_REVIEWED" if job["use_llm"]
+                    else ("EVIDENCE_CHECKED" if job["evidence"] else "DETERMINISTIC_CHECKED")
+                )
+                self._store_critic_record(scope_key, seq, {
+                    "mode": "SHADOW", "status": "COMPLETED", "risk": job["risk"],
+                    "verification_level": v_level,
+                    "turn_id": job["turn_id"], "doc_id": job["doc_id"],
+                    "timestamp": time.time(), "elapsed_s": elapsed_s, "result": res,
+                })
+            except Exception as exc:
+                with self._critic_lock:
+                    self._critic_stats["failed"] += 1
+                self._store_critic_record(scope_key, seq, {
+                    "mode": "SHADOW", "status": "FAILED", "risk": job["risk"],
+                    "turn_id": job["turn_id"], "doc_id": job["doc_id"],
+                    "timestamp": time.time(), "elapsed_s": round(time.perf_counter() - t0, 3),
+                    "result": {"verdict": "UNVERIFIED", "factual_status": "UNKNOWN", "issues": [f"Critic error suppressed safely: {type(exc).__name__}"]},
+                })
+            finally:
+                self._critic_tls.active = False
+                with self._critic_lock:
+                    self._critic_running_now = False
+
+    def get_last_critic_result(
+        self, conversation_id: str, *, user_id: str | None = None, profile_id: str | None = None
+    ) -> dict[str, Any] | None:
+        self._ensure_critic_state()
+        with self._critic_lock:
+            if user_id is not None or profile_id is not None:
+                key = (user_id or "", profile_id or "", conversation_id)
+                return self._critic_results.get(key)
+            for (uid, pid, cid), rec in reversed(self._critic_results.items()):
+                if cid == conversation_id:
+                    return rec
+        return None
+
+    def clear_critic_results(self, user_id: str, profile_id: str, conversation_id: str) -> None:
+        self._ensure_critic_state()
+        key = (user_id, profile_id, conversation_id)
+        with self._critic_lock:
+            self._critic_results.pop(key, None)
+            self._critic_turn_seq.pop(key, None)
+            # Drop queued jobs belonging to the cleared conversation
+            kept = []
+            for item in self._critic_heap:
+                if item[2]["scope_key"] == key:
+                    self._critic_queued_keys.discard((key, item[2]["turn_id"]))
+                    self._inc_skip("cleared_conversation")
+                else:
+                    kept.append(item)
+            self._critic_heap = kept
+            heapq.heapify(self._critic_heap)
+
+    def critic_metrics(self) -> dict[str, Any]:
+        self._ensure_critic_state()
+        with self._critic_lock:
+            st = dict(self._critic_stats)
+            sbr = dict(st["skipped_by_reason"])
+            tc = st["timed_count"]
+            elig = st["eligible_turns"]
+            hpq = st["high_priority_queued"]
+            hpc = st["high_priority_completed"]
+            return {
+                "total_turns": st["total_turns"],
+                "eligible_turns": elig,
+                "queued": st["queued"],
+                "deterministic_verified": st["deterministic_verified"],
+                "llm_requested": st["llm_requested"],
+                "completed": st["completed"],
+                "deferred": st["deferred"],
+                "skipped": st["skipped"],
+                "skipped_by_reason": sbr,
+                "expired": st["expired"],
+                "failed": st["failed"],
+                "high_priority_queued": hpq,
+                "high_priority_completed": hpc,
+                "high_priority_coverage_pct": round(100.0 * hpc / hpq, 1) if hpq else 0.0,
+                "overall_coverage_pct": round(100.0 * st["completed"] / elig, 1) if elig else 0.0,
+                "avg_queue_wait_ms": round(st["wait_ms_sum"] / tc, 1) if tc else 0.0,
+                "avg_processing_ms": round(st["proc_ms_sum"] / tc, 1) if tc else 0.0,
+                "queue_depth": len(self._critic_heap),
+                "worker_alive": bool(self._critic_worker is not None and self._critic_worker.is_alive()),
+                "results_retained": len(self._critic_results),
+            }
+
+    def run_manual_critic(self, request: ConversationRequest, resp: ConversationResponse) -> dict[str, Any]:
+        """Explicit MANUAL critic evaluation (never alters `resp`, history, or memory)."""
+        self._ensure_critic_state()
+        t0 = time.perf_counter()
+        risk, priority, use_llm = self._classify_critic_risk(request, resp)
+        scope_key = (request.user_id, request.profile_id, request.conversation_id)
+        with self._critic_lock:
+            seq = self._critic_turn_seq.get(scope_key, 0) + 1
+            self._critic_turn_seq[scope_key] = seq
+        import critic_agent as _ca
+
+        ev_obj = getattr(resp, "evidence", None)
+        ev_list = [str(x.get("text", "")) for x in ev_obj if isinstance(x, dict) and x.get("text")] if isinstance(ev_obj, (list, tuple)) else None
+        res = _ca.analyze_response(
+            request.message, resp.answer,
+            history=list(request.history or []), evidence=ev_list or None,
+            model=self.config.model_name, host=self.config.ollama_host,
+            use_llm=use_llm,
+        )
+        rec = {
+            "mode": "MANUAL", "status": "COMPLETED", "risk": risk,
+            "turn_id": getattr(resp, "response_id", "") or make_id("turn"),
+            "doc_id": request.book_hash or "", "timestamp": time.time(),
+            "elapsed_s": round(time.perf_counter() - t0, 3), "result": res,
+        }
+        self._store_critic_record(scope_key, seq, rec)
+        return rec
+
+    def _enqueue_shadow_critic(self, request: ConversationRequest, resp: ConversationResponse) -> None:
+        """Non-blocking priority enqueue for SHADOW critic (returns immediately)."""
+        self._ensure_critic_state()
+        with self._critic_lock:
+            self._critic_stats["total_turns"] += 1
+        if self._critic_mode() != "shadow":
+            return
+        if getattr(self._critic_tls, "active", False):
+            return
+        risk, priority, use_llm = self._classify_critic_risk(request, resp)
+        scope_key = (request.user_id, request.profile_id, request.conversation_id)
+        turn_id = getattr(resp, "response_id", "") or make_id("turn")
+        ev_obj = getattr(resp, "evidence", None)
+        ev_list = [str(x.get("text", "")) for x in ev_obj if isinstance(x, dict) and x.get("text")] if isinstance(ev_obj, (list, tuple)) else None
+
+        evicted_rec = None
+        skip_reason = None
+        with self._critic_cond:
+            self._critic_stats["eligible_turns"] += 1
+            if (scope_key, turn_id) in self._critic_queued_keys:
+                self._inc_skip("duplicate_turn")
+                return
+            seq = self._critic_turn_seq.get(scope_key, 0) + 1
+            self._critic_turn_seq[scope_key] = seq
+            job = {
+                "scope_key": scope_key, "seq": seq, "turn_id": turn_id,
+                "doc_id": request.book_hash or "", "user_message": request.message,
+                "answer": resp.answer, "history": list(request.history or []),
+                "evidence": ev_list or None, "risk": risk, "priority": priority,
+                "use_llm": use_llm, "enqueued_at": time.time(),
+            }
+            if len(self._critic_heap) >= self._CRITIC_QUEUE_MAX:
+                # Find lowest-priority oldest queued entry
+                worst_idx = max(range(len(self._critic_heap)), key=lambda i: (self._critic_heap[i][2]["priority"], -self._critic_heap[i][2]["enqueued_at"]))
+                worst_job = self._critic_heap[worst_idx][2]
+                if priority < worst_job["priority"]:
+                    self._critic_heap.pop(worst_idx)
+                    heapq.heapify(self._critic_heap)
+                    self._critic_queued_keys.discard((worst_job["scope_key"], worst_job["turn_id"]))
+                    self._inc_skip("evicted_queue_full")
+                    evicted_rec = (worst_job["scope_key"], worst_job["seq"], {
+                        "mode": "SHADOW", "status": "SKIPPED", "risk": worst_job["risk"],
+                        "turn_id": worst_job["turn_id"], "doc_id": worst_job["doc_id"],
+                        "timestamp": time.time(), "elapsed_s": 0.0,
+                        "result": {"verdict": "UNVERIFIED", "factual_status": "UNKNOWN", "issues": ["Evicted for higher-priority request"]},
+                    })
+                else:
+                    skip_reason = "queue_full_low_priority"
+                    self._inc_skip(skip_reason)
+            if skip_reason is None:
+                self._critic_job_counter += 1
+                heapq.heappush(self._critic_heap, (priority, self._critic_job_counter, job))
+                self._critic_queued_keys.add((scope_key, turn_id))
+                self._critic_stats["queued"] += 1
+                if priority <= 1:
+                    self._critic_stats["high_priority_queued"] += 1
+                self._critic_cond.notify()
+
+        if evicted_rec is not None:
+            self._store_critic_record(*evicted_rec)
+        if skip_reason is not None:
+            self._store_critic_record(scope_key, seq, {
+                "mode": "SHADOW", "status": "SKIPPED", "risk": risk,
+                "turn_id": turn_id, "doc_id": job["doc_id"],
+                "timestamp": time.time(), "elapsed_s": 0.0,
+                "result": {"verdict": "UNVERIFIED", "factual_status": "UNKNOWN", "issues": [f"Skipped: {skip_reason}"]},
+            })
+            return
+
+        self._store_critic_record(scope_key, seq, {
+            "mode": "SHADOW", "status": "QUEUED", "risk": risk,
+            "turn_id": turn_id, "doc_id": job["doc_id"],
+            "timestamp": time.time(), "elapsed_s": None, "result": None,
+        })
+        self._start_critic_worker()
+
     def handle(self, request: ConversationRequest) -> ConversationResponse:
         """Authoritative single orchestration path for CLI, UI, RAG facade, and evaluation."""
         bg_worker = getattr(self, "background_worker", None)
         if bg_worker is not None:
             bg_worker.begin_foreground_turn()
+        self._ensure_critic_state()
+        with self._critic_lock:
+            self._critic_fg_active += 1
+            self._critic_last_fg_ts = time.time()
         try:
-            return self._handle_inner(request)
+            resp = self._handle_inner(request)
+            return resp
         finally:
+            with self._critic_cond:
+                self._critic_fg_active = max(0, self._critic_fg_active - 1)
+                self._critic_last_fg_ts = time.time()
+                if self._critic_fg_active == 0:
+                    self._critic_cond.notify_all()
             if bg_worker is not None:
                 bg_worker.end_foreground_turn()
+            if "resp" in locals():
+                self._enqueue_shadow_critic(request, resp)
 
     def _handle_inner(self, request: ConversationRequest) -> ConversationResponse:
         """Inner foreground turn execution wrapped by foreground-priority signaling."""
@@ -3127,6 +3560,7 @@ class ConversationalPipeline:
                     project_id=request.project_id,
                     doc_id=book_hash or "",
                     request_memory_consent=bool(request.memory_consent),
+                    query=request.message,
                 )
             )
             gate_warnings.extend(mem_warns)

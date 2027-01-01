@@ -1,79 +1,333 @@
 {
-  "host": {
-    "cpu": "12th Gen Intel(R) Core(TM) i7-12700 (12c/20t, 25 MiB L3)",
-    "ram_total_mb": 15661,
-    "gpu": "Intel AlderLake-S GT1 (CPU inference)"
-  },
-  "ollama_version": "0.40.26",
-  "settings": {
-    "num_ctx": 4096,
+  "model": "qwen3:1.7b",
+  "model_digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+  "host_cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "warmup": {
+    "config": "warmup_probe",
     "think": false,
-    "temperature": 0.2,
-    "repeat_penalty": 1.15,
-    "repeat_last_n": 64,
-    "stream": false
+    "options": {
+      "num_ctx": 4096,
+      "num_predict": 32,
+      "temperature": 0.0,
+      "seed": 42
+    },
+    "wall_ms": 348.1,
+    "load_ms": 1.4,
+    "prompt_tokens": 18,
+    "generated_tokens": 10,
+    "prompt_tok_s": 565.13,
+    "gen_tok_s": 38.87,
+    "done_reason": "stop",
+    "mem_avail_mb": 2568.4,
+    "swap_used_mb": 2228.0
   },
-  "configs": {
-    "A_qwen3_14b_raw_core16": {
-      "n": 16,
-      "ok": 16,
-      "errors": 0,
-      "total_wall_s": 360.38,
-      "first_load_s": 10.578,
-      "avg_wall_s": 22.522,
-      "avg_prompt_tok_s": 42.39,
-      "avg_eval_tok_s": 3.41,
-      "total_eval_tokens": 1120,
-      "peak_mem_used_mb": 13235,
-      "min_mem_avail_mb": 1512,
-      "max_swap_used_mb": 2047,
-      "truncated": 5
+  "note": "Dev-only tuning probes (separate from locked 100-scenario suite). TTFT not directly exposed in non-streaming /api/chat.",
+  "results": [
+    {
+      "config": "ctx2048_np128_rp1.15_thinkF|short_greet",
+      "think": false,
+      "options": {
+        "num_ctx": 2048,
+        "num_predict": 128,
+        "temperature": 0.2,
+        "repeat_penalty": 1.15,
+        "seed": 42
+      },
+      "wall_ms": 3030.1,
+      "load_ms": 2317.3,
+      "prompt_tokens": 22,
+      "generated_tokens": 21,
+      "prompt_tok_s": 210.77,
+      "gen_tok_s": 34.83,
+      "done_reason": "stop",
+      "mem_avail_mb": 6757.5,
+      "swap_used_mb": 1270.2
     },
-    "B_qwen3_14b_jvh_core16": {
-      "n": 16,
-      "ok": 16,
-      "errors": 0,
-      "total_wall_s": 232.98,
-      "first_load_s": 0.033,
-      "avg_wall_s": 14.56,
-      "avg_prompt_tok_s": 217.62,
-      "avg_eval_tok_s": 3.49,
-      "total_eval_tokens": 718,
-      "peak_mem_used_mb": 13217,
-      "min_mem_avail_mb": 1544,
-      "max_swap_used_mb": 2031,
-      "truncated": 1
+    {
+      "config": "ctx2048_np128_rp1.15_thinkF|explain_med",
+      "think": false,
+      "options": {
+        "num_ctx": 2048,
+        "num_predict": 128,
+        "temperature": 0.2,
+        "repeat_penalty": 1.15,
+        "seed": 42
+      },
+      "wall_ms": 4141.6,
+      "load_ms": 1.6,
+      "prompt_tokens": 28,
+      "generated_tokens": 128,
+      "prompt_tok_s": 257.13,
+      "gen_tok_s": 31.81,
+      "done_reason": "length",
+      "mem_avail_mb": 6653.2,
+      "swap_used_mb": 1270.1
     },
-    "C_jvh_35b_2bit_raw_before60": {
-      "n": 60,
-      "ok": 11,
-      "errors": 49,
-      "total_wall_s": 63.81,
-      "first_load_s": 9.103,
-      "avg_wall_s": 1.063,
-      "avg_prompt_tok_s": 48.06,
-      "avg_eval_tok_s": 14.79,
-      "total_eval_tokens": 664,
-      "peak_mem_used_mb": 14831,
-      "min_mem_avail_mb": 71,
-      "max_swap_used_mb": 2047,
-      "truncated": 4
+    {
+      "config": "ctx2048_np128_rp1.15_thinkF|code_concise",
+      "think": false,
+      "options": {
+        "num_ctx": 2048,
+        "num_predict": 128,
+        "temperature": 0.2,
+        "repeat_penalty": 1.15,
+        "seed": 42
+      },
+      "wall_ms": 4331.7,
+      "load_ms": 1.2,
+      "prompt_tokens": 30,
+      "generated_tokens": 128,
+      "prompt_tok_s": 212.65,
+      "gen_tok_s": 30.64,
+      "done_reason": "length",
+      "mem_avail_mb": 6631.8,
+      "swap_used_mb": 1270.1
     },
-    "D_jvh_35b_2bit_jvh_after60": {
-      "n": 60,
-      "ok": 60,
-      "errors": 0,
-      "total_wall_s": 257.39,
-      "first_load_s": 8.661,
-      "avg_wall_s": 4.287,
-      "avg_prompt_tok_s": 345.17,
-      "avg_eval_tok_s": 15.41,
-      "total_eval_tokens": 3100,
-      "peak_mem_used_mb": 14099,
-      "min_mem_avail_mb": 679,
-      "max_swap_used_mb": 2047,
-      "truncated": 6
+    {
+      "config": "ctx4096_np128_rp1.15_thinkF|short_greet",
+      "think": false,
+      "options": {
+        "num_ctx": 4096,
+        "num_predict": 128,
+        "temperature": 0.2,
+        "repeat_penalty": 1.15,
+        "seed": 42
+      },
+      "wall_ms": 2213.8,
+      "load_ms": 1392.1,
+      "prompt_tokens": 22,
+      "generated_tokens": 21,
+      "prompt_tok_s": 165.19,
+      "gen_tok_s": 30.75,
+      "done_reason": "stop",
+      "mem_avail_mb": 6412.8,
+      "swap_used_mb": 1270.1
+    },
+    {
+      "config": "ctx4096_np128_rp1.15_thinkF|explain_med",
+      "think": false,
+      "options": {
+        "num_ctx": 4096,
+        "num_predict": 128,
+        "temperature": 0.2,
+        "repeat_penalty": 1.15,
+        "seed": 42
+      },
+      "wall_ms": 4426.4,
+      "load_ms": 1.4,
+      "prompt_tokens": 28,
+      "generated_tokens": 128,
+      "prompt_tok_s": 231.23,
+      "gen_tok_s": 29.79,
+      "done_reason": "length",
+      "mem_avail_mb": 6318.6,
+      "swap_used_mb": 1269.6
+    },
+    {
+      "config": "ctx4096_np128_rp1.15_thinkF|code_concise",
+      "think": false,
+      "options": {
+        "num_ctx": 4096,
+        "num_predict": 128,
+        "temperature": 0.2,
+        "repeat_penalty": 1.15,
+        "seed": 42
+      },
+      "wall_ms": 4532.0,
+      "load_ms": 1.2,
+      "prompt_tokens": 30,
+      "generated_tokens": 128,
+      "prompt_tok_s": 190.56,
+      "gen_tok_s": 29.36,
+      "done_reason": "length",
+      "mem_avail_mb": 6362.1,
+      "swap_used_mb": 1269.6
+    },
+    {
+      "config": "ctx4096_np256_rp1.05_thinkF|short_greet",
+      "think": false,
+      "options": {
+        "num_ctx": 4096,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "repeat_penalty": 1.05,
+        "seed": 42
+      },
+      "wall_ms": 718.4,
+      "load_ms": 1.0,
+      "prompt_tokens": 22,
+      "generated_tokens": 21,
+      "prompt_tok_s": 671.22,
+      "gen_tok_s": 31.28,
+      "done_reason": "stop",
+      "mem_avail_mb": 6349.3,
+      "swap_used_mb": 1269.6
+    },
+    {
+      "config": "ctx4096_np256_rp1.05_thinkF|explain_med",
+      "think": false,
+      "options": {
+        "num_ctx": 4096,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "repeat_penalty": 1.05,
+        "seed": 42
+      },
+      "wall_ms": 5041.2,
+      "load_ms": 1.1,
+      "prompt_tokens": 28,
+      "generated_tokens": 136,
+      "prompt_tok_s": 190.85,
+      "gen_tok_s": 27.82,
+      "done_reason": "stop",
+      "mem_avail_mb": 6337.2,
+      "swap_used_mb": 1269.5
+    },
+    {
+      "config": "ctx4096_np256_rp1.05_thinkF|code_concise",
+      "think": false,
+      "options": {
+        "num_ctx": 4096,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "repeat_penalty": 1.05,
+        "seed": 42
+      },
+      "wall_ms": 4652.1,
+      "load_ms": 1.0,
+      "prompt_tokens": 30,
+      "generated_tokens": 127,
+      "prompt_tok_s": 178.87,
+      "gen_tok_s": 28.41,
+      "done_reason": "stop",
+      "mem_avail_mb": 6319.9,
+      "swap_used_mb": 1269.5
+    },
+    {
+      "config": "ctx4096_np256_rp1.15_thinkF_tp0.9|short_greet",
+      "think": false,
+      "options": {
+        "num_ctx": 4096,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 20,
+        "repeat_penalty": 1.15,
+        "seed": 42
+      },
+      "wall_ms": 765.7,
+      "load_ms": 1.2,
+      "prompt_tokens": 22,
+      "generated_tokens": 21,
+      "prompt_tok_s": 612.49,
+      "gen_tok_s": 29.33,
+      "done_reason": "stop",
+      "mem_avail_mb": 6302.7,
+      "swap_used_mb": 1269.5
+    },
+    {
+      "config": "ctx4096_np256_rp1.15_thinkF_tp0.9|explain_med",
+      "think": false,
+      "options": {
+        "num_ctx": 4096,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 20,
+        "repeat_penalty": 1.15,
+        "seed": 42
+      },
+      "wall_ms": 5296.6,
+      "load_ms": 0.9,
+      "prompt_tokens": 28,
+      "generated_tokens": 155,
+      "prompt_tok_s": 177.75,
+      "gen_tok_s": 30.2,
+      "done_reason": "stop",
+      "mem_avail_mb": 6326.6,
+      "swap_used_mb": 1269.5
+    },
+    {
+      "config": "ctx4096_np256_rp1.15_thinkF_tp0.9|code_concise",
+      "think": false,
+      "options": {
+        "num_ctx": 4096,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 20,
+        "repeat_penalty": 1.15,
+        "seed": 42
+      },
+      "wall_ms": 5828.7,
+      "load_ms": 1.4,
+      "prompt_tokens": 30,
+      "generated_tokens": 175,
+      "prompt_tok_s": 203.48,
+      "gen_tok_s": 30.89,
+      "done_reason": "stop",
+      "mem_avail_mb": 6301.5,
+      "swap_used_mb": 1269.5
+    },
+    {
+      "config": "ctx4096_np256_rp1.15_thinkT|short_greet",
+      "think": true,
+      "options": {
+        "num_ctx": 4096,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "repeat_penalty": 1.15,
+        "seed": 42
+      },
+      "wall_ms": 4305.0,
+      "load_ms": 2.0,
+      "prompt_tokens": 16,
+      "generated_tokens": 128,
+      "prompt_tok_s": 177.63,
+      "gen_tok_s": 30.53,
+      "done_reason": "stop",
+      "mem_avail_mb": 6245.2,
+      "swap_used_mb": 1269.4
+    },
+    {
+      "config": "ctx4096_np256_rp1.15_thinkT|explain_med",
+      "think": true,
+      "options": {
+        "num_ctx": 4096,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "repeat_penalty": 1.15,
+        "seed": 42
+      },
+      "wall_ms": 8503.2,
+      "load_ms": 1.4,
+      "prompt_tokens": 22,
+      "generated_tokens": 256,
+      "prompt_tok_s": 183.05,
+      "gen_tok_s": 30.59,
+      "done_reason": "length",
+      "mem_avail_mb": 6230.3,
+      "swap_used_mb": 1268.6
+    },
+    {
+      "config": "ctx4096_np256_rp1.15_thinkT|code_concise",
+      "think": true,
+      "options": {
+        "num_ctx": 4096,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "repeat_penalty": 1.15,
+        "seed": 42
+      },
+      "wall_ms": 8693.6,
+      "load_ms": 1.1,
+      "prompt_tokens": 24,
+      "generated_tokens": 256,
+      "prompt_tok_s": 199.38,
+      "gen_tok_s": 29.93,
+      "done_reason": "length",
+      "mem_avail_mb": 6144.6,
+      "swap_used_mb": 1259.8
     }
-  },
-  "note_on_missing_metrics": "Non-streaming Ollama /api/chat returns load_duration/prompt_eval_duration/eval_duration; TTFT and per-process CPU% are NOT directly measured in non-streaming HTTP mode."
+  ]
 }

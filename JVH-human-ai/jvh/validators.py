@@ -667,7 +667,12 @@ def validate_emotional_and_safety(
             "Do NOT promise guaranteed outcomes or offer false reassurance. Be honest about uncertainty while remaining calm and grounded.",
         )
 
-    if _USER_NO_MOTIVATION_RE.search(user_msg or "") and _MOTIVATIONAL_PLATITUDE_RE.search(ans):
+    unquoted_user_msg = re.sub(r"""(['"`])(?:(?!\1).)*\1""", " ", user_msg or "")
+    if (
+        mode != "general_knowledge"
+        and _USER_NO_MOTIVATION_RE.search(unquoted_user_msg)
+        and _MOTIVATIONAL_PLATITUDE_RE.search(ans)
+    ):
         return (
             False,
             "unwanted_motivational_platitude",
