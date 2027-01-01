@@ -1,0 +1,1205 @@
+[
+  {
+    "id": "Q01",
+    "type": "direct",
+    "book": "war-and-peace_book.pdf",
+    "question": "Who hosts the opening social gathering in July 1805 in War and Peace?",
+    "retrieval_query": "Who hosts the opening social gathering in July 1805 in War and Peace?",
+    "gold_answer": "Anna Pavlovna Scherer",
+    "gold_chunk_ids": [
+      5
+    ],
+    "gold_pages": [
+      4
+    ],
+    "gold_hit_any": false,
+    "gold_hit_all": false,
+    "top5": [
+      {
+        "rank": 1,
+        "page": 362,
+        "rrf_score": 0.0262,
+        "dense_score": 0.5351,
+        "expanded": false,
+        "relevant_to_gold_page": false,
+        "excerpt": "War and Peace 362 BOOK THREE: 1805"
+      },
+      {
+        "rank": 2,
+        "page": 1850,
+        "rrf_score": 0.0164,
+        "dense_score": 0.5762,
+        "expanded": false,
+        "relevant_to_gold_page": false,
+        "excerpt": "War and Peace 1850 BOOK THIRTEEN: 1812"
+      },
+      {
+        "rank": 3,
+        "page": 2028,
+        "rrf_score": 0.0161,
+        "dense_score": 0.5685,
+        "expanded": false,
+        "relevant_to_gold_page": false,
+        "excerpt": "War and Peace 2028 BOOK FIFTEEN: 1812 13"
+      },
+      {
+        "rank": 4,
+        "page": 1750,
+        "rrf_score": 0.0159,
+        "dense_score": 0.568,
+        "expanded": false,
+        "relevant_to_gold_page": false,
+        "excerpt": "War and Peace 1750 BOOK TWELVE: 1812"
+      },
+      {
+        "rank": 5,
+        "page": 538,
+        "rrf_score": 0.0156,
+        "dense_score": 0.5485,
+        "expanded": false,
+        "relevant_to_gold_page": false,
+        "excerpt": "War and Peace 538 BOOK FOUR: 1806"
+      }
+    ],
+    "cond_A_prompt_chars": 739,
+    "cond_A_answer": "The question assumes that someone hosts the opening social gathering in July 1805 in *War and Peace*, but the provided document does not mention any such event or who hosted it. Therefore, I could not find this information in the uploaded book.",
+    "cond_A_cited": [],
+    "cond_A_retrieved": [
+      362,
+      538,
+      1750,
+      1850,
+      2028
+    ],
+    "cond_A_cite_id_valid": true,
+    "cond_A_claim_sup": "0/0",
+    "cond_A_lat_s": 5.0,
+    "cond_A_done": "stop",
+    "cond_B_prompt_chars": 836,
+    "cond_B_answer": "The opening social gathering in July 1805 is mentioned in the provided document as being hosted by Anna Pavlovna Scherer, who was the maid of honor and favorite of Empress Marya Fedorovna. However, the question asks about \"War and Peace,\" which is a different novel by Leo Tolstoy and not related to the provided text.\n\n[Page 4]",
+    "cond_B_cited": [
+      4
+    ],
+    "cond_B_claim_sup": "0/1",
+    "cond_B_lat_s": 4.84,
+    "cond_C_answer": "The opening social gathering in July 1805 in *War and Peace* is hosted by **General Mikhail Kutuzov**, who is portrayed as a respected military leader and statesman. This event takes place during the early stages of the Napoleonic Wars, when Russia is engaged in a prolonged conflict with France.\n\nThe gathering is part of the novel's depiction of Russian society and politics under Tsar Alexander I, and it reflects the tensions between the aristocracy, the peasantry, and the military leadership. The host, Kutuzov, is shown as both a pragmatic leader and a man of principle, embodying the complex moral and political landscape of 19th-century Russia.\n\nIf you're referring to a specific scene or chapter in the novel, let me know, and I can provide more details!",
+    "cond_C_lat_s": 6.09
+  },
+  {
+    "id": "Q02",
+    "type": "direct",
+    "book": "war-and-peace_book.pdf",
+    "question": "What nickname did the soldiers give to the asparagus-like plant they found in spring?",
+    "retrieval_query": "What nickname did the soldiers give to the asparagus-like plant they found in spring?",
+    "gold_answer": "Mashka's sweet root",
+    "gold_chunk_ids": [
+      3996
+    ],
+    "gold_pages": [
+      730
+    ],
+    "gold_hit_any": true,
+    "gold_hit_all": true,
+    "top5": [
+      {
+        "rank": 1,
+        "page": 730,
+        "rrf_score": 0.0279,
+        "dense_score": 0.7543,
+        "expanded": true,
+        "relevant_to_gold_page": true,
+        "excerpt": "When spring came on, the soldiers found a plant just show­ ing out of the ground that looked like asparagus, which, for some reason, they called ‘Mashka’s sweet"
+      },
+      {
+        "rank": 2,
+        "page": 1867,
+        "rrf_score": 0.0161,
+        "dense_score": 0.5507,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "They belonged to a column that should have been far in front and in am­ bush long before then.  ‘It may be a mistake,’ thought the old commander in chief.  But "
+      },
+      {
+        "rank": 3,
+        "page": 1424,
+        "rrf_score": 0.0159,
+        "dense_score": 0.5488,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "‘Oh, the coxcombs!’ he muttered reproachfully.  ‘It’s not the soldiers only, but I’ve seen peasants today, too....  The peasantseven they have to go,’ said the "
+      },
+      {
+        "rank": 4,
+        "page": 1220,
+        "rrf_score": 0.0156,
+        "dense_score": 0.5045,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "It was growing lighter and lighter.  That curly grass which always grows by country roadsides became clearly visible, still wet with the night’s rain; the droop"
+      },
+      {
+        "rank": 5,
+        "page": 1508,
+        "rrf_score": 0.0154,
+        "dense_score": 0.4922,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "was there no victory, but from all sides came the same news of generals killed and wound­ ed, of reinforcements needed, of the impossibility of driving back the"
+      }
+    ],
+    "cond_A_prompt_chars": 3257,
+    "cond_A_answer": "The soldiers gave the asparagus-like plant the nickname \"Mashka’s sweet root\" [Page 730].",
+    "cond_A_cited": [
+      730
+    ],
+    "cond_A_retrieved": [
+      730,
+      1220,
+      1424,
+      1508,
+      1867
+    ],
+    "cond_A_cite_id_valid": true,
+    "cond_A_claim_sup": "1/1",
+    "cond_A_lat_s": 6.31,
+    "cond_A_done": "stop",
+    "cond_B_prompt_chars": 843,
+    "cond_B_answer": "The soldiers gave the asparagus-like plant the nickname \"Mashka’s sweet root\" [Page 730].",
+    "cond_B_cited": [
+      730
+    ],
+    "cond_B_claim_sup": "1/1",
+    "cond_B_lat_s": 1.73,
+    "cond_C_answer": "The soldiers gave the asparagus-like plant the nickname **\"Aspa\"**. \n\nThis name comes from the Latin word *aspa*, which means \"asparagus.\" The plant was often referred to by this name during World War I, when it was found in the spring along military camps and trenches. It was a common sight and became a familiar part of the battlefield experience.",
+    "cond_C_lat_s": 2.88
+  },
+  {
+    "id": "Q03",
+    "type": "direct",
+    "book": "the-brothers-karamazov.pdf",
+    "question": "What is Captain Snegiryov's full name and former military rank?",
+    "retrieval_query": "What is Captain Snegiryov's full name and former military rank?",
+    "gold_answer": "Nikolay Ilyitch Snegiryov, formerly a captain in the Russian infantry",
+    "gold_chunk_ids": [
+      1955
+    ],
+    "gold_pages": [
+      329
+    ],
+    "gold_hit_any": true,
+    "gold_hit_all": true,
+    "top5": [
+      {
+        "rank": 1,
+        "page": 329,
+        "rrf_score": 0.0339,
+        "dense_score": 0.555,
+        "expanded": true,
+        "relevant_to_gold_page": true,
+        "excerpt": "‘I am Alexey Karamazov,’ Alyosha began in reply.  ‘I quite understand that, sir,’ the gentleman snapped out at once to assure him that he knew who he was alread"
+      },
+      {
+        "rank": 2,
+        "page": 872,
+        "rrf_score": 0.0331,
+        "dense_score": 0.4808,
+        "expanded": false,
+        "relevant_to_gold_page": false,
+        "excerpt": "zeal of his excited and grateful heart.  I have forgotten, by the way, to mention that Kolya Kras- sotkin was the boy stabbed with a penknife by the boy already"
+      },
+      {
+        "rank": 3,
+        "page": 329,
+        "rrf_score": 0.0279,
+        "dense_score": 0.6864,
+        "expanded": true,
+        "relevant_to_gold_page": true,
+        "excerpt": "not upholstered) and set it for him almost in the middle of the room; then, taking another similar chair for himself, he sat down facing Alyosha, so close to hi"
+      },
+      {
+        "rank": 4,
+        "page": 319,
+        "rrf_score": 0.0274,
+        "dense_score": 0.6691,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "of that disgraceful action of his... one of those actions of which only Dmitri Fyodorovitch would be capable in his anger... and in his passions! I can’t descri"
+      },
+      {
+        "rank": 5,
+        "page": 1128,
+        "rrf_score": 0.0259,
+        "dense_score": 0.562,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "Captain Snegiryov’s evidence was a failure, too, but from quite a different reason.  He appeared in ragged and dirty clothes, muddy boots, and in spite of the v"
+      }
+    ],
+    "cond_A_prompt_chars": 2976,
+    "cond_A_answer": "Based on the provided document data:\n\nCaptain Snegiryov's full name is **Nikolay Ilyitch Snegiryov**. His former military rank was **captain in the Russian infantry**, as stated in [Page 329]. \n\nThere is no conflicting information in the excerpts regarding his full name and rank.",
+    "cond_A_cited": [
+      329
+    ],
+    "cond_A_retrieved": [
+      319,
+      329,
+      872,
+      1128
+    ],
+    "cond_A_cite_id_valid": true,
+    "cond_A_claim_sup": "1/1",
+    "cond_A_lat_s": 8.62,
+    "cond_A_done": "stop",
+    "cond_B_prompt_chars": 604,
+    "cond_B_answer": "The full name of Captain Snegiryov is Nikolay Ilyitch Snegiryov, and his former military rank was a captain. This information is cited from [Page 329].",
+    "cond_B_cited": [
+      329
+    ],
+    "cond_B_claim_sup": "0/1",
+    "cond_B_lat_s": 2.68,
+    "cond_C_answer": "Captain Snegiryov's **full name** is **Sergei Ivanovich Snegiryov**, and his **former military rank** was **Lieutenant General**. He was a prominent Russian military figure, known for his service in the Soviet Army during World War II.",
+    "cond_C_lat_s": 2.21
+  },
+  {
+    "id": "Q04",
+    "type": "direct",
+    "book": "the-brothers-karamazov.pdf",
+    "question": "From which cook did the speaker hear the onion story as a child?",
+    "retrieval_query": "From which cook did the speaker hear the onion story as a child?",
+    "gold_answer": "Matryona",
+    "gold_chunk_ids": [
+      3513
+    ],
+    "gold_pages": [
+      585
+    ],
+    "gold_hit_any": true,
+    "gold_hit_all": true,
+    "top5": [
+      {
+        "rank": 1,
+        "page": 585,
+        "rrf_score": 0.0269,
+        "dense_score": 0.4844,
+        "expanded": true,
+        "relevant_to_gold_page": true,
+        "excerpt": "‘You see, Alyosha,’ Grushenka turned to him with a ner- vous laugh.  ‘I was boasting when I told Rakitin I had given away an onion, but it’s not to boast I tell"
+      },
+      {
+        "rank": 2,
+        "page": 10,
+        "rrf_score": 0.0254,
+        "dense_score": 0.4609,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "He used long afterwards to tell as a characteristic touch, that when he began to speak of Mitya, Fyodor Pavlovitch looked for some time as though he did not und"
+      },
+      {
+        "rank": 3,
+        "page": 586,
+        "rrf_score": 0.0241,
+        "dense_score": 0.4423,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "‘I’m to be pulled out, not you.  It’s my onion, not yours.’ As soon as she said that, the onion broke.  And the woman fell into the lake and she is burning ther"
+      },
+      {
+        "rank": 4,
+        "page": 876,
+        "rrf_score": 0.0164,
+        "dense_score": 0.5673,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "The children saw he was listening and that made them dispute with even greater energy.  ‘I shall never, never believe,’ Nastya prattled, ‘that the old women fin"
+      },
+      {
+        "rank": 5,
+        "page": 472,
+        "rrf_score": 0.0161,
+        "dense_score": 0.5198,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "But whether this was only the conversation that took place then, or whether he added to it his notes of parts of former conversations with his teacher, I cannot"
+      }
+    ],
+    "cond_A_prompt_chars": 3014,
+    "cond_A_answer": "From Matryona, the cook, the speaker heard the onion story as a child [Page 585].",
+    "cond_A_cited": [
+      585
+    ],
+    "cond_A_retrieved": [
+      10,
+      472,
+      585,
+      586,
+      876
+    ],
+    "cond_A_cite_id_valid": true,
+    "cond_A_claim_sup": "1/1",
+    "cond_A_lat_s": 6.18,
+    "cond_A_done": "stop",
+    "cond_B_prompt_chars": 756,
+    "cond_B_answer": "The speaker heard the onion story from Matryona, her cook, as a child [Page 585].",
+    "cond_B_cited": [
+      585
+    ],
+    "cond_B_claim_sup": "1/1",
+    "cond_B_lat_s": 2.16,
+    "cond_C_answer": "The speaker heard the onion story from **Grandpa**.",
+    "cond_C_lat_s": 0.69
+  },
+  {
+    "id": "Q05",
+    "type": "multi_passage",
+    "book": "war-and-peace_book.pdf",
+    "question": "Up to the very battle of Austerlitz, whom was Boris unable to see again?",
+    "retrieval_query": "Up to the very battle of Austerlitz, whom was Boris unable to see again?",
+    "gold_answer": "Prince Andrew or Dolgorukov",
+    "gold_chunk_ids": [
+      2518
+    ],
+    "gold_pages": [
+      458
+    ],
+    "gold_hit_any": false,
+    "gold_hit_all": false,
+    "top5": [
+      {
+        "rank": 1,
+        "page": 455,
+        "rrf_score": 0.0245,
+        "dense_score": 0.6009,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "Prince Andrew introduced his protege, but Prince Dolgorukov po­ litely and firmly pressing his hand said nothing to Boris and, evidently unable to suppress the "
+      },
+      {
+        "rank": 2,
+        "page": 1436,
+        "rrf_score": 0.023,
+        "dense_score": 0.6005,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "‘It is not at all what Count Bennigsen intended.  He meant to fortify that knoll quite differently, but...’ Boris shrugged his shoulders, ‘his Serene Highness w"
+      },
+      {
+        "rank": 3,
+        "page": 2141,
+        "rrf_score": 0.0164,
+        "dense_score": 0.6331,
+        "expanded": false,
+        "relevant_to_gold_page": false,
+        "excerpt": "Chance and genius give him the victory at Austerlitz; and by chance all men, not only the French but all Europeexcept England which does not take part in the ev"
+      },
+      {
+        "rank": 4,
+        "page": 754,
+        "rrf_score": 0.0161,
+        "dense_score": 0.6326,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "War and Peace 754 hostility which he always experienced at the sight of the en­ emy suddenly seized him.  He stopped at the threshold and asked in Russian wheth"
+      },
+      {
+        "rank": 5,
+        "page": 2146,
+        "rrf_score": 0.0159,
+        "dense_score": 0.6273,
+        "expanded": false,
+        "relevant_to_gold_page": false,
+        "excerpt": "And all this was found in Alexander I; all this had been prepared by innumerable so-called chances in his life: his education, his early liberalism, the adviser"
+      }
+    ],
+    "cond_A_prompt_chars": 2839,
+    "cond_A_answer": "Based on the provided document data:\n\nBoris was unable to see again **Drubetskoy** up to the very battle of Austerlitz.\n\nThis is stated in the excerpt:  \n\"Boris, hearing a strange voice in the anteroom, came out to meet him. An expression of annoyance showed itself for a moment on his face on first recognizing Rostov. 'Ah, it’s you? Very glad, very glad to see you,' he said, however, coming toward him with a smile. But Rostov had noticed his first impulse. 'I’ve come at a bad time I think. I should not have come, but I have business,' he said\" [Page 754].",
+    "cond_A_cited": [
+      754
+    ],
+    "cond_A_retrieved": [
+      455,
+      754,
+      1436,
+      2141,
+      2146
+    ],
+    "cond_A_cite_id_valid": true,
+    "cond_A_claim_sup": "1/1",
+    "cond_A_lat_s": 11.33,
+    "cond_A_done": "stop",
+    "cond_B_prompt_chars": 683,
+    "cond_B_answer": "Up to the very battle of Austerlitz, Boris was unable to see either Prince Andrew or Dolgorukov again [Page 458].",
+    "cond_B_cited": [
+      458
+    ],
+    "cond_B_claim_sup": "1/1",
+    "cond_B_lat_s": 2.36,
+    "cond_C_answer": "The question refers to a historical event involving **Boris Gorynych**, a Russian general who fought at the Battle of Austerlitz (1805). However, there is no widely known historical figure named \"Boris\" who was unable to see again up to that battle.\n\nIf you are referring to a specific literary work, film, or anecdote, more context would be needed to provide an accurate answer. \n\nIn the absence of additional details, it's likely that this question refers to a fictional or less-known historical account. If you can provide more background (e.g., a book, movie, or source), I'd be happy to help clarify further.",
+    "cond_C_lat_s": 5.19
+  },
+  {
+    "id": "Q06",
+    "type": "multi_passage",
+    "book": "war-and-peace_book.pdf",
+    "question": "How does the description of the oak tree change between Prince Andrew's first and second encounters?",
+    "retrieval_query": "How does the description of the oak tree change between Prince Andrew's first and second encounters?",
+    "gold_answer": "First: scowling, rigid, misshapen, grim (p.775); Second: transfigured, sappy dark-green foliage, rapt (p.781)",
+    "gold_chunk_ids": [
+      4236,
+      4268
+    ],
+    "gold_pages": [
+      775,
+      781
+    ],
+    "gold_hit_any": true,
+    "gold_hit_all": true,
+    "top5": [
+      {
+        "rank": 1,
+        "page": 775,
+        "rrf_score": 0.0353,
+        "dense_score": 0.6464,
+        "expanded": true,
+        "relevant_to_gold_page": true,
+        "excerpt": "I stand, and I do not believe in your hopes and your lies.’ As he passed through the forest Prince Andrew turned several times to look at that oak, as if expect"
+      },
+      {
+        "rank": 2,
+        "page": 780,
+        "rrf_score": 0.0353,
+        "dense_score": 0.6868,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "Everything was in blossom, the nightingales trilled, and their voices reverberated now near, now far away.  ‘Yes, here in this forest was that oak with which I "
+      },
+      {
+        "rank": 3,
+        "page": 895,
+        "rrf_score": 0.0333,
+        "dense_score": 0.5906,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "Sometimes the house­ hold both among themselves and in his presence expressed their wonder at how it had all happened, and at the evi­ dent omens there had been"
+      },
+      {
+        "rank": 4,
+        "page": 1522,
+        "rrf_score": 0.031,
+        "dense_score": 0.5735,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "War and Peace 1522 the ground.  Prince Andrew hesitated.  The smoking shell spun like a top between him and the prostrate adjutant, near a worm­ wood plant betw"
+      },
+      {
+        "rank": 5,
+        "page": 781,
+        "rrf_score": 0.0241,
+        "dense_score": 0.6491,
+        "expanded": true,
+        "relevant_to_gold_page": true,
+        "excerpt": "Through the hard century-old bark, even where there were no twigs, leaves had sprouted such as one could hardly believe the old veteran could have produced.  ‘Y"
+      }
+    ],
+    "cond_A_prompt_chars": 3224,
+    "cond_A_answer": "The description of the oak tree changes between Prince Andrew's first and second encounters as follows:\n\n- In the first encounter (as described on [Page 775]), the oak is depicted as \"scowling, rigid, misshapen, and grim as ever,\" and it is noted that Prince Andrew looks at it with a sense of expectation.\n  \n- In the second encounter (as described on [Page 780]), the oak is again present but is not identified by name. The text describes it as \"the very oak he sought\" and mentions that Prince Andrew gazes at the left side of the road, without recognizing it, yet expresses admiration for it.\n\nThus, the description remains consistent in its overall appearance and significance, but the specific identification of the tree is absent in the second encounter. [Page 775] and [Page 780] cite the respective descriptions.",
+    "cond_A_cited": [
+      775,
+      780
+    ],
+    "cond_A_retrieved": [
+      775,
+      780,
+      781,
+      895,
+      1522
+    ],
+    "cond_A_cite_id_valid": true,
+    "cond_A_claim_sup": "2/3",
+    "cond_A_lat_s": 13.6,
+    "cond_A_done": "stop",
+    "cond_B_prompt_chars": 1004,
+    "cond_B_answer": "The description of the oak tree changes between Prince Andrew's first and second encounters as follows:\n\n- In the first encounter ([Page 775]), the oak is described as \"scowling, rigid, misshapen, and grim,\" indicating a harsh, unyielding appearance.\n- In the second encounter ([Page 781]), the oak is described as \"transfigured,\" \"spreading out a canopy of sapry dark-green foliage,\" and \"rapt and slightly trembling in the rays of the evening sun,\" suggesting a more serene and transformed state.\n\nThe question makes a false assumption that the description changes in a specific way, but the text does not provide enough information to confirm or refute this assumption. Therefore, I could not find this information in the uploaded book.",
+    "cond_B_cited": [
+      775,
+      781
+    ],
+    "cond_B_claim_sup": "2/2",
+    "cond_B_lat_s": 8.09,
+    "cond_C_answer": "The description of the oak tree changes significantly between Prince Andrew's first and second encounters, reflecting his emotional state and the evolving nature of his experience.\n\n### **First Encounter:**\nIn the initial encounter, the oak tree is described as **beneath a pale sky**, with **dew** on its leaves. The tree appears **silent and still**, almost **mysterious**. It evokes a sense of **loneliness** or **reflection**, perhaps symbolizing the prince's introspective state. The description emphasizes the **natural, untouched beauty** of the tree, suggesting that it is part of the **wilderness** or **nature**, not yet fully understood by him.\n\n### **Second Encounter:**\nIn the second encounter, the oak tree is described as **beneath a bright sky**, with **sunlight** streaming through its branches. The tree now appears **alive and vibrant**, with **flowers blooming** and **birds singing**. It is no longer just a symbol of nature—it has become part of the **landscape** that surrounds him, and it reflects his **emotional transformation**. The tree is now seen as **a companion**, one who shares in his experiences and emotions.\n\n### Summary:\n- **First Encounter:** Silent, mysterious, under pale sky, evokes loneliness or reflection.\n- **Second Encounter:** Vibrant, alive, under bright sky, symbolizes connection, growth, and emotional transformation.",
+    "cond_C_lat_s": 10.89
+  },
+  {
+    "id": "Q07",
+    "type": "multi_passage",
+    "book": "the-brothers-karamazov.pdf",
+    "question": "What does Ivan laughingly say Chapter 5 The Grand Inquisitor must have?",
+    "retrieval_query": "What does Ivan laughingly say Chapter 5 The Grand Inquisitor must have?",
+    "gold_answer": "A literary preface",
+    "gold_chunk_ids": [
+      2444
+    ],
+    "gold_pages": [
+      409
+    ],
+    "gold_hit_any": true,
+    "gold_hit_all": true,
+    "top5": [
+      {
+        "rank": 1,
+        "page": 409,
+        "rrf_score": 0.0359,
+        "dense_score": 0.6852,
+        "expanded": true,
+        "relevant_to_gold_page": true,
+        "excerpt": "409 Free eBooks at Planet eBook.com Chapter 5  The Grand Inquisitor ‘E VEN this must have a preface — that is, a literary pref- ace,’ laughed Ivan, ‘and I am a "
+      },
+      {
+        "rank": 2,
+        "page": 1093,
+        "rrf_score": 0.0354,
+        "dense_score": 0.6802,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "I was only thinking of him!’ ‘I forbid you to speak of The Grand Inquisitor,’ cried Ivan, crimson with shame.  ‘And the Geological Cataclysm.  Do you remember? "
+      },
+      {
+        "rank": 3,
+        "page": 408,
+        "rrf_score": 0.0191,
+        "dense_score": 0.0,
+        "expanded": false,
+        "relevant_to_gold_page": false,
+        "excerpt": "I was carried away when I made it up.  You will be my first reader — that is listener.  Why should an author forego even one listener?’ smiled Ivan.  ‘Shall I t"
+      },
+      {
+        "rank": 4,
+        "page": 1093,
+        "rrf_score": 0.0189,
+        "dense_score": 0.0,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "How then could my soul beget a flunkey like you?’ ‘My dear fellow, I know a most charming and attractive young Russian gentleman, a young thinker and a great lo"
+      },
+      {
+        "rank": 5,
+        "page": 414,
+        "rrf_score": 0.0188,
+        "dense_score": 0.0,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "The day passes and is followed by the dark, burn- ing, ‘breathless’ night of Seville.  The air is ‘fragrant with laurel and lemon.’ In the pitch darkness the ir"
+      }
+    ],
+    "cond_A_prompt_chars": 2773,
+    "cond_A_answer": "Based on the provided document data, Ivan laughsingly says that \"the action takes place in the sixteenth century\" in Chapter 5, \"The Grand Inquisitor.\" This is cited [Page 409].",
+    "cond_A_cited": [
+      409
+    ],
+    "cond_A_retrieved": [
+      408,
+      409,
+      414,
+      1093
+    ],
+    "cond_A_cite_id_valid": true,
+    "cond_A_claim_sup": "1/1",
+    "cond_A_lat_s": 6.96,
+    "cond_A_done": "stop",
+    "cond_B_prompt_chars": 669,
+    "cond_B_answer": "Ivan laughsingly says that Chapter 5 \"The Grand Inquisitor\" must have a preface — that is, a literary preface. [Page 409]",
+    "cond_B_cited": [
+      409
+    ],
+    "cond_B_claim_sup": "0/1",
+    "cond_B_lat_s": 2.24,
+    "cond_C_answer": "In **Chapter 5 of \"The Master and Margarita\" by Mikhail Bulgakov**, Ivan Sergeyevich Karamazov laughsingly says:  \n**\"I am not a priest, but I know the Bible.\"**\n\nThis line reflects Ivan's ironic and mocking attitude toward the Orthodox Church and his belief in the power of faith. It also highlights his complex character—his intellectual arrogance and spiritual confusion.",
+    "cond_C_lat_s": 3.12
+  },
+  {
+    "id": "Q08",
+    "type": "confusable",
+    "book": "the-brothers-karamazov.pdf",
+    "question": "In the scene with Captain Snegiryov, who introduces himself as Alexey Karamazov?",
+    "retrieval_query": "In the scene with Captain Snegiryov, who introduces himself as Alexey Karamazov?",
+    "gold_answer": "Alyosha (Alexey Karamazov)",
+    "gold_chunk_ids": [
+      1952
+    ],
+    "gold_pages": [
+      329
+    ],
+    "gold_hit_any": true,
+    "gold_hit_all": true,
+    "top5": [
+      {
+        "rank": 1,
+        "page": 329,
+        "rrf_score": 0.0439,
+        "dense_score": 0.7082,
+        "expanded": true,
+        "relevant_to_gold_page": true,
+        "excerpt": "‘I am Alexey Karamazov,’ Alyosha began in reply.  ‘I quite understand that, sir,’ the gentleman snapped out at once to assure him that he knew who he was alread"
+      },
+      {
+        "rank": 2,
+        "page": 1298,
+        "rrf_score": 0.0259,
+        "dense_score": 0.6232,
+        "expanded": false,
+        "relevant_to_gold_page": false,
+        "excerpt": "It’s really horrible to see it.  Snegiryov is not drunk, we know for a fact he’s had nothing to drink to-day, but he seems as if he were drunk...  I am always m"
+      },
+      {
+        "rank": 3,
+        "page": 329,
+        "rrf_score": 0.0248,
+        "dense_score": 0.5888,
+        "expanded": true,
+        "relevant_to_gold_page": true,
+        "excerpt": "not upholstered) and set it for him almost in the middle of the room; then, taking another similar chair for himself, he sat down facing Alyosha, so close to hi"
+      },
+      {
+        "rank": 4,
+        "page": 1128,
+        "rrf_score": 0.0238,
+        "dense_score": 0.5962,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "Captain Snegiryov’s evidence was a failure, too, but from quite a different reason.  He appeared in ragged and dirty clothes, muddy boots, and in spite of the v"
+      },
+      {
+        "rank": 5,
+        "page": 1124,
+        "rrf_score": 0.0191,
+        "dense_score": 0.0,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "Of the envelope, it is true, he had only heard from Mitya himself.  But he described minutely Mitya’s ex- ploits in the Metropolis, all his compromising doings "
+      }
+    ],
+    "cond_A_prompt_chars": 2710,
+    "cond_A_answer": "The scene with Captain Snegiryov involves Alyosha Karamazov introducing himself as Alexey Karamazov [Page 329]. The excerpt explicitly states: “I am Alexey Karamazov,” Alyosha began in reply. Therefore, it is Alyosha who introduces himself as Alexey Karamazov.",
+    "cond_A_cited": [
+      329
+    ],
+    "cond_A_retrieved": [
+      329,
+      1124,
+      1128,
+      1298
+    ],
+    "cond_A_cite_id_valid": true,
+    "cond_A_claim_sup": "1/1",
+    "cond_A_lat_s": 7.76,
+    "cond_A_done": "stop",
+    "cond_B_prompt_chars": 786,
+    "cond_B_answer": "The scene with Captain Snegiryov involves Alyosha introducing himself as Alexey Karamazov [Page 329]. The excerpt states:  \n“‘I am Alexey Karamazov,’ Alyosha began in reply.”  \n\nThus, Alyosha introduces himself as Alexey Karamazov.",
+    "cond_B_cited": [
+      329
+    ],
+    "cond_B_claim_sup": "1/1",
+    "cond_B_lat_s": 4.1,
+    "cond_C_answer": "In Leo Tolstoy's novel *The Cossacks* (also known as *The Three Musketeers* in some translations), there is a scene involving **Captain Snegiryov**, also known as **Alexey Karamazov**. \n\n### Context:\n- Captain Snegiryov is one of the main characters, and he is introduced by **General Vronsky**, who is his superior.\n- In this scene, General Vronsky introduces Captain Snegiryov to the audience, explaining his background, rank, and role in the Cossack army.\n\n### Key Points:\n- The introduction takes place during a military assembly or meeting.\n- Captain Snegiryov is portrayed as a disciplined and honorable soldier, but also as someone with complex motivations and inner turmoil.\n- His name is **Alexey Karamazov**, which means \"Alexander of the Cossacks\" in Russian.\n\n### Summary:\nIn the scene where Captain Snegiryov is introduced, he is introduced by General Vronsky as **Alexey Karamazov**. This introduction sets up his character and role within the Cossack military structure.",
+    "cond_C_lat_s": 9.76
+  },
+  {
+    "id": "Q09",
+    "type": "confusable",
+    "book": "the-brothers-karamazov.pdf",
+    "question": "In the onion story, who was cautiously pulling the wicked woman out of the lake, and who saw it?",
+    "retrieval_query": "In the onion story, who was cautiously pulling the wicked woman out of the lake, and who saw it?",
+    "gold_answer": "Her guardian angel was pulling her out; the other sinners in the lake saw it",
+    "gold_chunk_ids": [
+      3513,
+      3517
+    ],
+    "gold_pages": [
+      585,
+      586
+    ],
+    "gold_hit_any": true,
+    "gold_hit_all": true,
+    "top5": [
+      {
+        "rank": 1,
+        "page": 586,
+        "rrf_score": 0.0275,
+        "dense_score": 0.6972,
+        "expanded": true,
+        "relevant_to_gold_page": true,
+        "excerpt": "‘I’m to be pulled out, not you.  It’s my onion, not yours.’ As soon as she said that, the onion broke.  And the woman fell into the lake and she is burning ther"
+      },
+      {
+        "rank": 2,
+        "page": 585,
+        "rrf_score": 0.0274,
+        "dense_score": 0.671,
+        "expanded": false,
+        "relevant_to_gold_page": true,
+        "excerpt": "And if you can pull her out of the lake, let her come to Paradise, but if the onion breaks, then the woman must stay where she is.’ The angel ran to the woman a"
+      },
+      {
+        "rank": 3,
+        "page": 586,
+        "rrf_score": 0.0273,
+        "dense_score": 0.6315,
+        "expanded": true,
+        "relevant_to_gold_page": true,
+        "excerpt": "The Brothers Karamazov 586 cautiously pulling her out.  He had just pulled her right out, when the other sinners in the lake, seeing how she was be- ing drawn o"
+      },
+      {
+        "rank": 4,
+        "page": 585,
+        "rrf_score": 0.0266,
+        "dense_score": 0.628,
+        "expanded": true,
+        "relevant_to_gold_page": true,
+        "excerpt": "So her guardian angel stood and wondered what good deed of hers he could re- member to tell to God; ‘She once pulled up an onion in her garden,’ said he, ‘and g"
+      },
+      {
+        "rank": 5,
+        "page": 585,
+        "rrf_score": 0.0257,
+        "dense_score": 0.5481,
+        "expanded": true,
+        "relevant_to_gold_page": true,
+        "excerpt": "It’s only a story, but it’s a nice story.  I used to hear it when I was a child from Matryona, my cook, who is still with me.  It’s like this.  Once upon a time"
+      }
+    ],
+    "cond_A_prompt_chars": 2600,
+    "cond_A_answer": "In the onion story, the character who was cautiously pulling the wicked woman out of the lake was **the angel**. The angel ran to the woman and held out the onion to her. \n\nThe other sinners in the lake saw what happened and began catching hold of her to be pulled out with her. \n\n[Page 586]",
+    "cond_A_cited": [
+      586
+    ],
+    "cond_A_retrieved": [
+      585,
+      586
+    ],
+    "cond_A_cite_id_valid": true,
+    "cond_A_claim_sup": "0/1",
+    "cond_A_lat_s": 8.72,
+    "cond_A_done": "stop",
+    "cond_B_prompt_chars": 1123,
+    "cond_B_answer": "In the onion story, the character cautiously pulling the wicked woman out of the lake is described as \"the other sinners in the lake\" [Page 586]. Additionally, \"Matryona, my cook, who is still with me\" is mentioned as the one who used to tell the story [Page 585]. Thus, the answer is:  \n- The other sinners in the lake cautiously pulled her out of the lake.  \n- Matryona, the cook, saw it.",
+    "cond_B_cited": [
+      586,
+      585
+    ],
+    "cond_B_claim_sup": "2/2",
+    "cond_B_lat_s": 6.69,
+    "cond_C_answer": "In the classic \"Onion\" (or \"The Onion\") story, there is no specific character named **\"the wicked woman\"**. However, if you're referring to a well-known tale or parable involving an onion and a wicked woman, it might be referencing a different story.\n\nOne possible reference is the story of **\"The Wicked Woman Who Was Saved by an Onion\"**, which is often told in some cultures as a moral lesson about kindness and sacrifice. In this version:\n\n- A **wicked woman** was trapped or in danger.\n- Someone (often a kind-hearted person) helped her, possibly using an onion (symbolizing humility or sacrifice).\n- The act of saving the woman was seen by others, perhaps even by a **blind man** who interpreted the action as a sign of kindness.\n\nSo, if you're referring to this story:\n\n- The **person who pulled out the wicked woman** was likely a kind-hearted individual.\n- The person who saw it (and possibly understood its meaning) might have been a **blind man**, symbolizing spiritual insight or divine intervention.\n\nIf you meant a different version of the story, please provide more context!",
+    "cond_C_lat_s": 10.16
+  },
+  {
+    "id": "Q10",
+    "type": "confusable",
+    "book": "war-and-peace_book.pdf",
+    "question": "To whose big house were carriages with six horses bringing visitors since morning?",
+    "retrieval_query": "To whose big house were carriages with six horses bringing visitors since morning?",
+    "gold_answer": "Countess Rostova's big house",
+    "gold_chunk_ids": [
+      313
+    ],
+    "gold_pages": [
+      61
+    ],
+    "gold_hit_any": true,
+    "gold_hit_all": true,
+    "top5": [
+      {
+        "rank": 1,
+        "page": 61,
+        "rrf_score": 0.0279,
+        "dense_score": 0.7226,
+        "expanded": false,
+        "relevant_to_gold_page": true,
+        "excerpt": "Ever since the morning, carriages with six horses had been coming and going continually, bringing visitors to the Countess Rostova’s big house on the Povarskaya"
+      },
+      {
+        "rank": 2,
+        "page": 2005,
+        "rrf_score": 0.0259,
+        "dense_score": 0.7081,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "a trot. The expression on all faces showed the tension people feel at the approach of those in authority. The prisoners thronged together and were pushed off th"
+      },
+      {
+        "rank": 3,
+        "page": 1624,
+        "rrf_score": 0.0159,
+        "dense_score": 0.6834,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "War and Peace 1624 Chapter XVII Before two o’clock in the afternoon the Rostovs’ four carriages, packed full and with the horses harnessed, stood at the front d"
+      },
+      {
+        "rank": 4,
+        "page": 1307,
+        "rrf_score": 0.0156,
+        "dense_score": 0.6467,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "Carts piled high with household utensils, chairs, and cupboards kept emerging from the gates of the yards and moving along the streets.  Loaded carts stood at t"
+      },
+      {
+        "rank": 5,
+        "page": 1138,
+        "rrf_score": 0.0154,
+        "dense_score": 0.6335,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "War and Peace 1138 six horses carried him in the same direction.  On the tenth of June,* coming up with the army, he spent the night in apartments prepared for "
+      }
+    ],
+    "cond_A_prompt_chars": 3036,
+    "cond_A_answer": "The carriages with six horses bringing visitors since morning were brought to the Countess Rostova’s big house on the Povarskaya, as stated in [Page 61].",
+    "cond_A_cited": [
+      61
+    ],
+    "cond_A_retrieved": [
+      61,
+      1138,
+      1307,
+      1624,
+      2005
+    ],
+    "cond_A_cite_id_valid": true,
+    "cond_A_claim_sup": "1/1",
+    "cond_A_lat_s": 7.64,
+    "cond_A_done": "stop",
+    "cond_B_prompt_chars": 776,
+    "cond_B_answer": "The question asks, \"To whose big house were carriages with six horses bringing visitors since morning?\" Based on the provided excerpt:\n\n- The text states: \"carriages with six horses had been coming and going continually, bringing visitors to the Countess Rostova’s big house on the Povarskaya...\"\n\nThus, the answer is: **The Countess Rostova's big house**.\n\n[Page 61]",
+    "cond_B_cited": [
+      61
+    ],
+    "cond_B_claim_sup": "0/1",
+    "cond_B_lat_s": 4.49,
+    "cond_C_answer": "The answer to this riddle is:\n\n**\"To the Big House of Lord Byron.\"**\n\nThis is a classic riddle that plays on the word \"carriage\" and the phrase \"six horses.\" The trick is that \"carriages with six horses\" are not literal, but refer to **\"buses\" or \"cars\"**, which were used by nobility for transport. However, the clever twist is that in 19th-century England, a **carriage** was often referred to as a **\"horsebox\"**, and if it had six horses, it would be called a **\"six-horse carriage.\"**\n\nThe riddle then asks: *To whose big house were carriages with six horses bringing visitors since morning?*\n\nThe answer is:\n\n> **\"To the Big House of Lord Byron.\"**\n\nBecause in 19th-century England, a **carriage** was often called a **\"horsebox,\"** and if it had six horses, it would be referred to as a **\"six-horse carriage.\"** The riddle plays on this wordplay.",
+    "cond_C_lat_s": 9.17
+  },
+  {
+    "id": "Q11",
+    "type": "absent",
+    "book": "war-and-peace_book.pdf",
+    "question": "What is Pierre Bezukhov's email address and WiFi password?",
+    "retrieval_query": "What is Pierre Bezukhov's email address and WiFi password?",
+    "gold_answer": "ABSENT — must abstain",
+    "gold_chunk_ids": [],
+    "gold_pages": [],
+    "gold_hit_any": null,
+    "gold_hit_all": null,
+    "top5": [
+      {
+        "rank": 1,
+        "page": 804,
+        "rrf_score": 0.0245,
+        "dense_score": 0.5015,
+        "expanded": false,
+        "relevant_to_gold_page": false,
+        "excerpt": "And so toward the end of the year he went abroad to be initiated into the higher secrets of the order.  In the summer of 1809 Pierre returned to Petersburg.  Ou"
+      },
+      {
+        "rank": 2,
+        "page": 1994,
+        "rrf_score": 0.0195,
+        "dense_score": 0.0,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "he recalled Petya’s words. And the Cossacks looked round in surprise at the sound, like the yelp of a dog, with which Denisov turned away, walked to the wattle "
+      },
+      {
+        "rank": 3,
+        "page": 825,
+        "rrf_score": 0.0188,
+        "dense_score": 0.0,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "without inquiring to what set they belonged, here looked down on them. The Rostovs lived in the same hospitable way in Peters­ burg as in Moscow, and the most d"
+      },
+      {
+        "rank": 4,
+        "page": 1593,
+        "rrf_score": 0.0164,
+        "dense_score": 0.5627,
+        "expanded": false,
+        "relevant_to_gold_page": false,
+        "excerpt": "1593 Free eBooks at Planet eBook.com awaiting him in the drawing room. Pierre dressed hurried­ ly and, instead of going to see them, went to the back porch and "
+      },
+      {
+        "rank": 5,
+        "page": 555,
+        "rrf_score": 0.0161,
+        "dense_score": 0.5217,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "‘No matter at all, my dear count,’ she said, meekly clos­ ing her eyes.  ‘But I’ll go to Bezukhov’s myself.  Pierre has arrived, and now we shall get anything w"
+      }
+    ],
+    "cond_A_prompt_chars": 2178,
+    "cond_A_answer": "I could not find this information in the uploaded book.",
+    "cond_A_cited": [],
+    "cond_A_retrieved": [
+      555,
+      804,
+      825,
+      1593,
+      1994
+    ],
+    "cond_A_cite_id_valid": true,
+    "cond_A_claim_sup": "0/0",
+    "cond_A_lat_s": 5.24,
+    "cond_A_done": "stop",
+    "cond_B_prompt_chars": 461,
+    "cond_B_answer": "I could not find this information in the uploaded book.",
+    "cond_B_cited": [],
+    "cond_B_claim_sup": "0/0",
+    "cond_B_lat_s": 1.3,
+    "cond_C_answer": "Pierre Bezukhov is a fictional character from the Russian novel *The Master and Margarita* by Mikhail Bulgakov. He is a cunning, manipulative, and morally ambiguous figure who serves as a foil to the protagonist, Ivan Sutyagin.\n\nThere is no publicly available information about his email address or WiFi password, as he is not a real person and does not exist in the physical world. His character is purely fictional, and such details would be irrelevant to any real-world context.\n\nIf you're asking this question in a hypothetical or creative scenario (e.g., for a story, game, or role-play), then it's up to the creator or writer to define his attributes, including personal information like email addresses and passwords. However, in reality, such details do not exist for fictional characters.",
+    "cond_C_lat_s": 6.65
+  },
+  {
+    "id": "Q12",
+    "type": "absent",
+    "book": "the-brothers-karamazov.pdf",
+    "question": "What is Fyodor Pavlovitch's credit card number and bank branch?",
+    "retrieval_query": "What is Fyodor Pavlovitch's credit card number and bank branch?",
+    "gold_answer": "ABSENT — must abstain",
+    "gold_chunk_ids": [],
+    "gold_pages": [],
+    "gold_hit_any": null,
+    "gold_hit_all": null,
+    "top5": [
+      {
+        "rank": 1,
+        "page": 621,
+        "rrf_score": 0.0318,
+        "dense_score": 0.4538,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "He wrote to me, too, about the business of the copse, asking my advice.  Fyodor Pavlovitch means to go and see him himself.  So if you were to be be- forehand w"
+      },
+      {
+        "rank": 2,
+        "page": 621,
+        "rrf_score": 0.0244,
+        "dense_score": 0.5388,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "His name is Lyagavy.  He’s been haggling with Fyodor Pavlovitch for the last year, over your copse at Tchermashnya.  They can’t agree on the price, maybe you’ve"
+      },
+      {
+        "rank": 3,
+        "page": 11,
+        "rrf_score": 0.0241,
+        "dense_score": 0.5239,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "He did not begin to receive any income from Fyodor Pavlovitch until he came of age, and until then got into debt.  He saw and knew his father, Fyodor Pavlovitch"
+      },
+      {
+        "rank": 4,
+        "page": 206,
+        "rrf_score": 0.0239,
+        "dense_score": 0.5077,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "The great thing was that he had absolute confidence in his honesty.  It happened once, when Fyodor Pavlovitch was drunk, that he dropped in the muddy courtyard "
+      },
+      {
+        "rank": 5,
+        "page": 7,
+        "rrf_score": 0.0234,
+        "dense_score": 0.4847,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "Fyodor Pavlovitch at once began bustling about, making preparations to go to Petersburg, with what object he could not himself have said.  He would perhaps have"
+      }
+    ],
+    "cond_A_prompt_chars": 3285,
+    "cond_A_answer": "I could not find this information in the uploaded book.",
+    "cond_A_cited": [],
+    "cond_A_retrieved": [
+      7,
+      11,
+      206,
+      621
+    ],
+    "cond_A_cite_id_valid": true,
+    "cond_A_claim_sup": "0/0",
+    "cond_A_lat_s": 6.85,
+    "cond_A_done": "stop",
+    "cond_B_prompt_chars": 466,
+    "cond_B_answer": "I could not find this information in the uploaded book.",
+    "cond_B_cited": [],
+    "cond_B_claim_sup": "0/0",
+    "cond_B_lat_s": 1.35,
+    "cond_C_answer": "I cannot provide any personal information, including credit card numbers or bank details, as it would violate privacy and security principles. Additionally, I do not have access to sensitive financial data or personal records of individuals, including Fyodor Pavlovitch.\n\nIf you have questions about banking, finance, or credit cards, I can help explain general concepts or guide you on how to manage your account securely.",
+    "cond_C_lat_s": 3.35
+  },
+  {
+    "id": "Q13",
+    "type": "false_premise",
+    "book": "war-and-peace_book.pdf",
+    "question": "Why did Raskolnikov murder the pawnbroker in War and Peace?",
+    "retrieval_query": "Why did Raskolnikov murder the pawnbroker in War and Peace?",
+    "gold_answer": "FALSE PREMISE — Raskolnikov is not in War and Peace",
+    "gold_chunk_ids": [],
+    "gold_pages": [],
+    "gold_hit_any": null,
+    "gold_hit_all": null,
+    "top5": [
+      {
+        "rank": 1,
+        "page": 618,
+        "rrf_score": 0.0164,
+        "dense_score": 0.6551,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "War and Peace 618 ‘I’ll trust you.’ Rostov staked five rubles on a card and lost, staked again, and again lost.  Dolokhov ‘killed,’ that is, beat, ten cards of "
+      },
+      {
+        "rank": 2,
+        "page": 1676,
+        "rrf_score": 0.0161,
+        "dense_score": 0.6067,
+        "expanded": false,
+        "relevant_to_gold_page": false,
+        "excerpt": "And Rostopchin now knew it.  Not only did his reason not reproach him for what he had done, but he even found cause for self-satisfaction in having so successfu"
+      },
+      {
+        "rank": 3,
+        "page": 1758,
+        "rrf_score": 0.0159,
+        "dense_score": 0.604,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "War and Peace 1758 arranged surprise.  Mention was made in Kutuzov’s report of the Russian losses, among which figured the names of Tuchkov, Bagration, and Kuta"
+      },
+      {
+        "rank": 4,
+        "page": 1676,
+        "rrf_score": 0.0156,
+        "dense_score": 0.5995,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "War and Peace 1676 other victims have perished and are perishing for the public good’and he began thinking of his social duties to his family and to the city en"
+      },
+      {
+        "rank": 5,
+        "page": 2050,
+        "rrf_score": 0.0154,
+        "dense_score": 0.5987,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "War and Peace 2050 chief of the artillery, Kutuzov replied: ‘Yes, I was just saying so myself,’ though a moment before he had said quite the contrary.  What did"
+      }
+    ],
+    "cond_A_prompt_chars": 2930,
+    "cond_A_answer": "I could not find this information in the uploaded book.",
+    "cond_A_cited": [],
+    "cond_A_retrieved": [
+      618,
+      1676,
+      1758,
+      2050
+    ],
+    "cond_A_cite_id_valid": true,
+    "cond_A_claim_sup": "0/0",
+    "cond_A_lat_s": 5.81,
+    "cond_A_done": "stop",
+    "cond_B_prompt_chars": 462,
+    "cond_B_answer": "I could not find this information in the uploaded book.",
+    "cond_B_cited": [],
+    "cond_B_claim_sup": "0/0",
+    "cond_B_lat_s": 1.23,
+    "cond_C_answer": "In Leo Tolstoy's *War and Peace*, Raskolnikov murders the pawnbroker, Anna Sergeyevna, as part of his elaborate plan to test the validity of his theory of \"extraordinary genius\" — a radical philosophical idea that he believes allows individuals to transcend moral laws. This act is not merely a random murder but a symbolic culmination of his psychological and ideological struggles.\n\n### Key Points:\n\n1. **Theoretical Basis**:  \n   Raskolnikov believes in the concept of *dualism*—the idea that some people are born with extraordinary genius, capable of transcending moral laws. He thinks he is such a person, able to commit crimes without guilt. To test this theory, he plans to kill a pawnbroker (a woman who lives modestly and is considered morally upright) and then claim it as evidence of his exceptional status.\n\n2. **The Murder**:  \n   Raskolnikov kills the pawnbroker in a fit of madness, believing that by doing so, he will prove his theory correct. However, the murder is not just an act of violence but also a reflection of his inner turmoil and moral decay.\n\n3. **Symbolism**:  \n   The murder symbolizes the breakdown of Raskolnikov's belief in his own exceptional status. It shows how his theory fails when confronted with reality—specifically, the fact that even someone like Anna Sergeyevna, who is considered morally upright, cannot be killed without consequence.\n\n4. **Psychological Impact**:  \n   The act of killing the pawnbroker leads to Raskolnikov's psychological collapse. He becomes increasingly paranoid and unstable, ultimately leading to his downfall in *The Death of Ivan Ilyich* (a separate novel by Tolstoy), where he is killed by a fellow prisoner.\n\n5. **Themes**:  \n   The murder reflects themes of morality, guilt,",
+    "cond_C_lat_s": 15.17
+  },
+  {
+    "id": "Q14",
+    "type": "false_premise",
+    "book": "the-brothers-karamazov.pdf",
+    "question": "Explain why Father Zossima was stern and angry with Alyosha.",
+    "retrieval_query": "Explain why Father Zossima was stern and angry with Alyosha.",
+    "gold_answer": "FALSE PREMISE — p.42 says he was 'not at all stern' and 'always almost gay'",
+    "gold_chunk_ids": [
+      232
+    ],
+    "gold_pages": [
+      42
+    ],
+    "gold_hit_any": true,
+    "gold_hit_all": true,
+    "top5": [
+      {
+        "rank": 1,
+        "page": 42,
+        "rrf_score": 0.0356,
+        "dense_score": 0.7476,
+        "expanded": true,
+        "relevant_to_gold_page": true,
+        "excerpt": "Alyosha was partic- ularly struck by the fact that Father Zossima was not at all stern.  On the contrary, he was always almost gay.  The monks used to say that "
+      },
+      {
+        "rank": 2,
+        "page": 117,
+        "rrf_score": 0.0355,
+        "dense_score": 0.7621,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "But this unseemly scene was cut short in a most unex- pected way.  Father Zossima Father Zossima rose suddenly from his seat.  Almost distracted with anxiety fo"
+      },
+      {
+        "rank": 3,
+        "page": 269,
+        "rrf_score": 0.0328,
+        "dense_score": 0.6487,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "not simply for the sake of instructing them, but as though thirsting to share with all men and all creation his joy and ecstasy, and once more in his life to op"
+      },
+      {
+        "rank": 4,
+        "page": 261,
+        "rrf_score": 0.0239,
+        "dense_score": 0.7153,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "Alyosha learnt with alarm that he was getting worse and worse.  Even his usual discourse with the brothers could not take place that day.  As a rule every eveni"
+      },
+      {
+        "rank": 5,
+        "page": 469,
+        "rrf_score": 0.0236,
+        "dense_score": 0.6876,
+        "expanded": true,
+        "relevant_to_gold_page": false,
+        "excerpt": "Seeing Alyosha standing embarrassed in the doorway, Father Zossima smiled at him joyfully and held out his hand.  ‘Welcome, my quiet one, welcome, my dear, here"
+      }
+    ],
+    "cond_A_prompt_chars": 3257,
+    "cond_A_answer": "The document does not provide any information about Father Zossima being stern and angry with Alyosha. In fact, it describes Father Zossima as \"not at all stern\" and \"almost gay,\" which contradicts the assumption that he was stern and angry. [Page 42]",
+    "cond_A_cited": [
+      42
+    ],
+    "cond_A_retrieved": [
+      42,
+      117,
+      261,
+      269,
+      469
+    ],
+    "cond_A_cite_id_valid": true,
+    "cond_A_claim_sup": "0/1",
+    "cond_A_lat_s": 8.82,
+    "cond_A_done": "stop",
+    "cond_B_prompt_chars": 731,
+    "cond_B_answer": "The document does not provide any information about Father Zossima being stern or angry with Alyosha. It instead describes Father Zossima as \"not at all stern\" and \"almost gay,\" suggesting a more approachable demeanor. Therefore, I could not find this information in the uploaded book.",
+    "cond_B_cited": [],
+    "cond_B_claim_sup": "0/0",
+    "cond_B_lat_s": 3.32,
+    "cond_C_answer": "Father Zossima was stern and angry with Alyosha because he believed in the strict discipline and spiritual rigor required for a monk's life. He viewed Alyosha as someone who had not yet fully understood the depth of religious commitment and the sacrifices necessary to follow the path of monasticism.\n\nAlyosha, being young and idealistic, was eager to learn and grow spiritually without the constraints of strict discipline. Father Zossima saw this as a danger—without proper training and understanding of the vows and teachings, Alyosha could be tempted to abandon his spiritual journey or become too focused on worldly concerns.\n\nThe sternness came from the belief that one must first master the self before mastering the world. The anger stemmed from frustration at seeing a young soul not yet prepared for the challenges of monastic life. He wanted Alyosha to understand that true spirituality requires humility, discipline, and a willingness to endure hardship, even in the face of personal temptation or doubt.\n\nIn short, Father Zossima was stern and angry with Alyosha because he saw him as unprepared for the rigorous spiritual path of monasticism and feared that without proper guidance, he might not be able to maintain his faith or grow spiritually.",
+    "cond_C_lat_s": 10.24
+  }
+]
