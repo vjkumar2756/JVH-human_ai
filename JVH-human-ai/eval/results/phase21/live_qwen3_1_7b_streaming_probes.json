@@ -1,0 +1,28 @@
+{
+  "status": "EXECUTED",
+  "model": "qwen3:1.7b",
+  "digest": "8f68893c685c",
+  "quantization": "Q4_K_M",
+  "context_length": 40960,
+  "non_streaming_baseline": {
+    "latency_ms": 2877.3,
+    "eval_tokens": 66,
+    "tok_s": 23.98,
+    "answer_len": 274
+  },
+  "streaming_live": {
+    "tier": "TIER_1_DIRECT",
+    "ttft_model_ms": 43.06,
+    "ttft_visible_ms": 48.31,
+    "latency_ms": 2661.2,
+    "eval_tokens": 68,
+    "tok_s": 26.03,
+    "answer_len": 284
+  },
+  "live_cancellation": {
+    "lifecycle_state": "INTERRUPTED",
+    "interrupted": true,
+    "cancel_ack_to_return_ms": 1.43,
+    "partial_answer_len": 243
+  }
+}

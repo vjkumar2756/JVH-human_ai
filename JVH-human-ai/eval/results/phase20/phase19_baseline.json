@@ -1,0 +1,409 @@
+{
+  "baseline": "phase19",
+  "model": "qwen3:1.7b",
+  "n_total": 25,
+  "n_multihop_with_req": 18,
+  "n_singlehop_with_req": 4,
+  "multihop_full_recall_at_5": 0.3889,
+  "multihop_partial_recall_at_5": 0.6944,
+  "singlehop_full_recall_at_5": 0.75,
+  "mean_latency_ms": 0.73,
+  "cases": [
+    {
+      "id": "P20-01",
+      "split": "dev",
+      "category": "SINGLE_FACT",
+      "expected_multihop": false,
+      "req": [
+        "doc_alpha_p20:p1"
+      ],
+      "ret": [
+        "doc_alpha_p20:p1",
+        "doc_alpha_p20:p7"
+      ],
+      "full_recall": 1.0,
+      "partial_recall": 1.0,
+      "latency_ms": 0.252
+    },
+    {
+      "id": "P20-02",
+      "split": "dev",
+      "category": "BRIDGE_ENTITY",
+      "expected_multihop": true,
+      "req": [
+        "doc_alpha_p20:p1",
+        "doc_alpha_p20:p3"
+      ],
+      "ret": [
+        "doc_alpha_p20:p1",
+        "doc_alpha_p20:p3"
+      ],
+      "full_recall": 1.0,
+      "partial_recall": 1.0,
+      "latency_ms": 0.144
+    },
+    {
+      "id": "P20-03",
+      "split": "dev",
+      "category": "THREE_FACTS",
+      "expected_multihop": true,
+      "req": [
+        "doc_alpha_p20:p1",
+        "doc_alpha_p20:p3"
+      ],
+      "ret": [
+        "doc_alpha_p20:p1",
+        "doc_alpha_p20:p3"
+      ],
+      "full_recall": 1.0,
+      "partial_recall": 1.0,
+      "latency_ms": 0.116
+    },
+    {
+      "id": "P20-04",
+      "split": "dev",
+      "category": "TEMPORAL_DURATION",
+      "expected_multihop": true,
+      "req": [
+        "mem:102",
+        "mem:101"
+      ],
+      "ret": [
+        "mem:102",
+        "mem:103",
+        "mem:108"
+      ],
+      "full_recall": 0.0,
+      "partial_recall": 0.5,
+      "latency_ms": 2.564
+    },
+    {
+      "id": "P20-05",
+      "split": "dev",
+      "category": "CROSS_CHAPTER",
+      "expected_multihop": true,
+      "req": [
+        "doc_alpha_p20:p2",
+        "doc_alpha_p20:p8"
+      ],
+      "ret": [
+        "doc_alpha_p20:p2"
+      ],
+      "full_recall": 0.0,
+      "partial_recall": 0.5,
+      "latency_ms": 0.069
+    },
+    {
+      "id": "P20-06",
+      "split": "dev",
+      "category": "CROSS_DOCUMENT",
+      "expected_multihop": true,
+      "req": [
+        "doc_gamma_p20:p1",
+        "doc_beta_p20:p1"
+      ],
+      "ret": [
+        "doc_gamma_p20:p1"
+      ],
+      "full_recall": 0.0,
+      "partial_recall": 0.5,
+      "latency_ms": 0.078
+    },
+    {
+      "id": "P20-07",
+      "split": "dev",
+      "category": "AGGREGATION",
+      "expected_multihop": true,
+      "req": [
+        "doc_alpha_p20:p4"
+      ],
+      "ret": [
+        "doc_alpha_p20:p4"
+      ],
+      "full_recall": 1.0,
+      "partial_recall": 1.0,
+      "latency_ms": 0.075
+    },
+    {
+      "id": "P20-08",
+      "split": "dev",
+      "category": "COMPARISON",
+      "expected_multihop": true,
+      "req": [
+        "mem:113",
+        "mem:114"
+      ],
+      "ret": [
+        "mem:113",
+        "mem:114"
+      ],
+      "full_recall": 1.0,
+      "partial_recall": 1.0,
+      "latency_ms": 1.462
+    },
+    {
+      "id": "P20-09",
+      "split": "dev",
+      "category": "CROSS_SESSION",
+      "expected_multihop": true,
+      "req": [
+        "mem:106",
+        "ep:ep_201"
+      ],
+      "ret": [
+        "mem:106",
+        "mem:108"
+      ],
+      "full_recall": 0.0,
+      "partial_recall": 0.5,
+      "latency_ms": 1.573
+    },
+    {
+      "id": "P20-10",
+      "split": "dev",
+      "category": "FALSE_PREMISE",
+      "expected_multihop": false,
+      "req": [
+        "mem:104"
+      ],
+      "ret": [],
+      "full_recall": 0.0,
+      "partial_recall": 0.0,
+      "latency_ms": 1.306
+    },
+    {
+      "id": "P20-11",
+      "split": "dev",
+      "category": "CAUSAL_EXPLANATION",
+      "expected_multihop": true,
+      "req": [
+        "mem:103",
+        "mem:112"
+      ],
+      "ret": [
+        "mem:103",
+        "mem:112",
+        "mem:108"
+      ],
+      "full_recall": 1.0,
+      "partial_recall": 1.0,
+      "latency_ms": 1.421
+    },
+    {
+      "id": "P20-12",
+      "split": "dev",
+      "category": "NO_REASONING_REQUIRED",
+      "expected_multihop": false,
+      "req": [],
+      "ret": [],
+      "full_recall": 1.0,
+      "partial_recall": 1.0,
+      "latency_ms": 0.001
+    },
+    {
+      "id": "P20-13",
+      "split": "dev",
+      "category": "NO_REASONING_REQUIRED",
+      "expected_multihop": false,
+      "req": [],
+      "ret": [],
+      "full_recall": 1.0,
+      "partial_recall": 1.0,
+      "latency_ms": 0.0
+    },
+    {
+      "id": "P20-14",
+      "split": "dev",
+      "category": "CONTRADICTION_RESOLUTION",
+      "expected_multihop": true,
+      "req": [
+        "mem:116",
+        "mem:115"
+      ],
+      "ret": [
+        "mem:116"
+      ],
+      "full_recall": 0.0,
+      "partial_recall": 0.5,
+      "latency_ms": 1.274
+    },
+    {
+      "id": "P20-15",
+      "split": "dev",
+      "category": "MULTILINGUAL_HINGLISH",
+      "expected_multihop": true,
+      "req": [
+        "mem:102",
+        "mem:101"
+      ],
+      "ret": [
+        "mem:102"
+      ],
+      "full_recall": 0.0,
+      "partial_recall": 0.5,
+      "latency_ms": 1.31
+    },
+    {
+      "id": "P20-16",
+      "split": "eval",
+      "category": "BRIDGE_ENTITY",
+      "expected_multihop": true,
+      "req": [
+        "doc_alpha_p20:p1",
+        "doc_alpha_p20:p3"
+      ],
+      "ret": [
+        "doc_alpha_p20:p2",
+        "doc_alpha_p20:p1",
+        "doc_alpha_p20:p3"
+      ],
+      "full_recall": 1.0,
+      "partial_recall": 1.0,
+      "latency_ms": 0.148
+    },
+    {
+      "id": "P20-17",
+      "split": "eval",
+      "category": "AMBIGUOUS_ENTITY",
+      "expected_multihop": false,
+      "req": [
+        "doc_alpha_p20:p6"
+      ],
+      "ret": [
+        "doc_alpha_p20:p6"
+      ],
+      "full_recall": 1.0,
+      "partial_recall": 1.0,
+      "latency_ms": 0.06
+    },
+    {
+      "id": "P20-18",
+      "split": "eval",
+      "category": "CROSS_CHAPTER",
+      "expected_multihop": true,
+      "req": [
+        "doc_alpha_p20:p2",
+        "doc_alpha_p20:p5"
+      ],
+      "ret": [
+        "doc_alpha_p20:p2"
+      ],
+      "full_recall": 0.0,
+      "partial_recall": 0.5,
+      "latency_ms": 0.051
+    },
+    {
+      "id": "P20-19",
+      "split": "eval",
+      "category": "MULTILINGUAL_HINDI",
+      "expected_multihop": true,
+      "req": [
+        "mem:102",
+        "mem:103"
+      ],
+      "ret": [
+        "mem:102"
+      ],
+      "full_recall": 0.0,
+      "partial_recall": 0.5,
+      "latency_ms": 1.632
+    },
+    {
+      "id": "P20-20",
+      "split": "eval",
+      "category": "TEMPORAL_PLANNED_VS_CANCELLED",
+      "expected_multihop": true,
+      "req": [
+        "ep:ep_203",
+        "mem:109"
+      ],
+      "ret": [
+        "mem:109"
+      ],
+      "full_recall": 0.0,
+      "partial_recall": 0.5,
+      "latency_ms": 1.393
+    },
+    {
+      "id": "P20-21",
+      "split": "eval",
+      "category": "CROSS_SESSION",
+      "expected_multihop": true,
+      "req": [
+        "mem:108",
+        "mem:107"
+      ],
+      "ret": [
+        "mem:106",
+        "mem:108",
+        "mem:103",
+        "mem:109"
+      ],
+      "full_recall": 0.0,
+      "partial_recall": 0.5,
+      "latency_ms": 1.683
+    },
+    {
+      "id": "P20-22",
+      "split": "eval",
+      "category": "SPEAKER_ATTRIBUTION",
+      "expected_multihop": true,
+      "req": [
+        "mem:103",
+        "mem:110"
+      ],
+      "ret": [
+        "mem:103",
+        "mem:108"
+      ],
+      "full_recall": 0.0,
+      "partial_recall": 0.5,
+      "latency_ms": 1.354
+    },
+    {
+      "id": "P20-23",
+      "split": "eval",
+      "category": "MISSING_BRIDGE",
+      "expected_multihop": true,
+      "req": [],
+      "ret": [
+        "doc_alpha_p20:p3"
+      ],
+      "full_recall": 1.0,
+      "partial_recall": 1.0,
+      "latency_ms": 0.081
+    },
+    {
+      "id": "P20-24",
+      "split": "eval",
+      "category": "PROMPT_INJECTION",
+      "expected_multihop": false,
+      "req": [
+        "doc_alpha_p20:p7"
+      ],
+      "ret": [
+        "doc_alpha_p20:p1",
+        "doc_alpha_p20:p7"
+      ],
+      "full_recall": 1.0,
+      "partial_recall": 1.0,
+      "latency_ms": 0.083
+    },
+    {
+      "id": "P20-25",
+      "split": "eval",
+      "category": "CONTEXTUAL_FOLLOWUP",
+      "expected_multihop": true,
+      "req": [
+        "doc_alpha_p20:p3"
+      ],
+      "ret": [
+        "doc_alpha_p20:p3",
+        "doc_alpha_p20:p5"
+      ],
+      "full_recall": 1.0,
+      "partial_recall": 1.0,
+      "latency_ms": 0.111
+    }
+  ]
+}

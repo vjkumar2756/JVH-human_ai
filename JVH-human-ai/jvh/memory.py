@@ -1769,6 +1769,126 @@ class MemoryStore:
             for r in rows
         ]
 
+    def save_response_record(
+        self,
+        scope: MemoryScope,
+        content: str,
+        *,
+        position: int,
+        response_metadata: dict[str, Any],
+        expected_fence_version: int | None = None,
+        expected_consent_version: int | None = None,
+        op_id: str | None = None,
+        require_consent: bool = True,
+        request_permission: bool = True,
+    ) -> MemoryResult:
+        """Idempotently persist a finalized (COMPLETED or INTERRUPTED) delivered response.
+
+        Refuses to persist cancelled/invalidated/failed/empty responses or stale fence/consent records.
+        """
+        scope.validate(require_conversation=True)
+        sc = scope.normalized()
+        comp_status = str(response_metadata.get("completion_status") or "")
+        if comp_status not in ("completed", "truncated", "interrupted"):
+            return MemoryResult(ok=False, status="ineligible_status", error=f"Cannot persist status '{comp_status}'.")
+        if not (content or "").strip():
+            return MemoryResult(ok=False, status="empty_content", error="Cannot persist empty response.")
+
+        resp_id = str(response_metadata.get("response_id") or f"resp_{uuid.uuid4().hex[:12]}")
+        eff_op_id = op_id or f"save_resp:{sc.conversation_id}:{resp_id}"
+        now = _utc_now()
+        meta_json = json.dumps(response_metadata, ensure_ascii=False)
+        mid = f"msg_{resp_id}"
+
+        with closing(self._connect()) as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                if require_consent:
+                    self._require_consent(conn, sc, "allow_messages", request_permission=request_permission)
+                if expected_fence_version is not None:
+                    row_fv = conn.execute(
+                        "SELECT COALESCE(MAX(fence_version), 0) AS max_fv FROM deletion_fences WHERE user_id = ? AND profile_id = ?",
+                        (sc.user_id, sc.profile_id),
+                    ).fetchone()
+                    live_fv = int(row_fv["max_fv"]) if row_fv else 0
+                    if live_fv != expected_fence_version:
+                        conn.rollback()
+                        return MemoryResult(ok=False, status="stale_fence", error="Deletion fence advanced.")
+                if expected_consent_version is not None:
+                    row_cv = conn.execute(
+                        "SELECT consent_version FROM memory_consent WHERE user_id = ? AND profile_id = ?",
+                        (sc.user_id, sc.profile_id),
+                    ).fetchone()
+                    live_cv = int(row_cv["consent_version"]) if row_cv else 0
+                    if live_cv != expected_consent_version:
+                        conn.rollback()
+                        return MemoryResult(ok=False, status="stale_consent", error="Consent version changed.")
+
+                dup = conn.execute(
+                    "SELECT status FROM idempotency_ops WHERE user_id = ? AND profile_id = ? AND operation = ? AND op_id = ?",
+                    (sc.user_id, sc.profile_id, "save_response_record", eff_op_id),
+                ).fetchone()
+                if dup is not None:
+                    conn.rollback()
+                    return MemoryResult(ok=True, status="duplicate_noop", data={"response_id": resp_id, "message_id": mid})
+
+                self._ensure_profile(conn, sc.user_id, sc.profile_id, now)
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO persisted_messages
+                        (message_id, user_id, profile_id, conversation_id, position, role, content, metadata_json, created_at)
+                    VALUES (?, ?, ?, ?, ?, 'assistant', ?, ?, ?)
+                    """,
+                    (mid, sc.user_id, sc.profile_id, sc.conversation_id, position, content, meta_json, now),
+                )
+                conn.execute(
+                    """
+                    INSERT INTO idempotency_ops (op_id, user_id, profile_id, operation, target_scope, payload_hash, status, result_json, created_at)
+                    VALUES (?, ?, ?, 'save_response_record', ?, '', 'COMMITTED', ?, ?)
+                    """,
+                    (eff_op_id, sc.user_id, sc.profile_id, sc.conversation_id, json.dumps({"response_id": resp_id}), now),
+                )
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
+        return MemoryResult(ok=True, status="saved", data={"response_id": resp_id, "message_id": mid, "position": position})
+
+    def recover_incomplete_responses(
+        self,
+        scope: MemoryScope,
+        *,
+        require_consent: bool = True,
+        request_permission: bool = True,
+    ) -> list[dict[str, Any]]:
+        """Detect incomplete/interrupted persisted responses after restart without marking them completed."""
+        scope.validate(require_conversation=True)
+        sc = scope.normalized()
+        try:
+            msgs = self.get_messages(sc, require_consent=require_consent, request_permission=request_permission)
+        except Exception:
+            return []
+        recovered: list[dict[str, Any]] = []
+        for m in msgs:
+            if m.get("role") != "assistant":
+                continue
+            meta = dict(m.get("metadata") or {})
+            status = str(meta.get("completion_status") or "")
+            if status in ("in_progress", "interrupted", "truncated"):
+                if status == "in_progress":
+                    meta["completion_status"] = "interrupted"
+                    meta["interrupted"] = True
+                    meta["finalization_status"] = "recovered_incomplete"
+                recovered.append(
+                    {
+                        "message_id": m["message_id"],
+                        "content": m["content"],
+                        "position": m["position"],
+                        "metadata": meta,
+                    }
+                )
+        return recovered
+
     # ------------------------------------------------------------------
     # Phase 07: Deletion Fencing, Privacy-Preserving Audit & Retention
     # ------------------------------------------------------------------
@@ -2859,6 +2979,11 @@ class MemoryStore:
                 except Exception:
                     pending_steps.append(h_name)
                     failed_steps.append(h_name)
+            if request.scope in (DeletionScope.DOCUMENT_STATE, DeletionScope.ALL_MEMORIES):
+                import sys as _sys
+                _doc_rag = _sys.modules.get("jvh.doc_rag")
+                if _doc_rag is not None and hasattr(_doc_rag, "notify_cache_invalidators"):
+                    _doc_rag.notify_cache_invalidators((request.doc_id or "").strip() or None)
 
         if pending_steps:
             with closing(self._connect()) as conn:

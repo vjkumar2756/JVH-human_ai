@@ -18,14 +18,27 @@ import pymupdf  # PyMuPDF
 
 from book_intelligence import build_book_profile
 from continuation import ContinuationState
+from jvh.doc_rag import (
+    IncompatibleIndexError,
+    IndexManifest,
+    RetrievalStrategy,
+    StemmedBM25Index,
+    attach_non_displacing_context,
+    build_document_hierarchy,
+    clean_document_text,
+    compute_content_hash,
+    detect_repeated_lines_v2,
+    disambiguate_entity_hits,
+    load_validated_index,
+    register_cache_invalidator,
+    select_diverse_evidence,
+    write_json_atomic,
+)
 if TYPE_CHECKING:
     from memory import SessionMemory
 from retrieval import (
     BM25Index,
-    clean_pdf_text,
     detect_chapter_label,
-    detect_repeated_lines,
-    entity_boost_scores,
     expand_with_neighbors,
     merge_tiny_chunks,
     rrf_fuse,
@@ -39,7 +52,18 @@ CHUNK_TARGET_TOKENS = 100  # Safe under MiniLM's 128-token max_seq_length
 CHUNK_OVERLAP_TOKENS = 20
 
 _EMBEDDER_CACHE: dict[str, Any] = {}
-_BOOK_CACHE: dict[str, tuple[Any, list[dict[str, Any]], BM25Index]] = {}
+_BOOK_CACHE: dict[str, tuple[Any, list[dict[str, Any]], BM25Index, StemmedBM25Index, dict[str, dict[str, Any]]]] = {}
+
+
+def invalidate_book_cache(doc_id: str | None = None) -> None:
+    """Evict one or all cached book indexes from RAM (called on deletion/invalidation)."""
+    if doc_id:
+        _BOOK_CACHE.pop(doc_id, None)
+    else:
+        _BOOK_CACHE.clear()
+
+
+register_cache_invalidator(invalidate_book_cache)
 
 
 def _jvh_debug(msg: str) -> None:
@@ -48,16 +72,35 @@ def _jvh_debug(msg: str) -> None:
         print(f"[JVH] {msg}", file=sys.stderr, flush=True)
 
 
-def _load_book_index(book_hash: str) -> tuple[Any, list[dict[str, Any]], BM25Index]:
-    """Cache only the 1 active book's FAISS index, chunks & BM25 index in RAM."""
+def _load_book_index(
+    book_hash: str,
+) -> tuple[Any, list[dict[str, Any]], BM25Index, StemmedBM25Index, dict[str, dict[str, Any]]]:
+    """Cache only the 1 active book's FAISS index, chunks, BM25, stemmed BM25 & parent_map in RAM after validation."""
     if book_hash not in _BOOK_CACHE:
         _BOOK_CACHE.clear()
         bdir = DATA_DIR / book_hash
-        index = faiss.read_index(str(bdir / "index.faiss"))
-        meta = json.loads((bdir / "chunks.json").read_text(encoding="utf-8"))
+        meta, reason = load_validated_index(bdir, expected_embedding_model=EMBED_MODEL_NAME)
+        if meta is None:
+            raise IncompatibleIndexError(f"Index for {book_hash} is invalid or outdated ({reason}); rebuild required.")
+        try:
+            index = faiss.read_index(str(bdir / "index.faiss"))
+        except Exception as exc:
+            raise IncompatibleIndexError(f"Corrupt FAISS index for {book_hash}: {type(exc).__name__}") from exc
         chunks = meta["chunks"]
-        bm25 = BM25Index([c.get("text", "") for c in chunks])
-        _BOOK_CACHE[book_hash] = (index, chunks, bm25)
+        if int(getattr(index, "ntotal", -1)) != len(chunks):
+            raise IncompatibleIndexError(
+                f"FAISS vector count ({getattr(index, 'ntotal', -1)}) != chunk count ({len(chunks)}) for {book_hash}."
+            )
+        expected_dim = int((meta.get("manifest") or {}).get("embedding_dim", 0) or 0)
+        if expected_dim > 0 and int(getattr(index, "d", 0)) != expected_dim:
+            raise IncompatibleIndexError(
+                f"FAISS dimension ({getattr(index, 'd', 0)}) != manifest embedding_dim ({expected_dim}) for {book_hash}."
+            )
+        texts = [c.get("text", "") for c in chunks]
+        bm25 = BM25Index(texts)
+        stemmed_bm25 = StemmedBM25Index(texts)
+        parent_map = meta.get("parent_map") or {}
+        _BOOK_CACHE[book_hash] = (index, chunks, bm25, stemmed_bm25, parent_map)
     return _BOOK_CACHE[book_hash]
 
 
@@ -164,9 +207,16 @@ def _book_dir(book_hash: str) -> Path:
     return d
 
 
-def is_book_indexed(book_hash: str) -> bool:
+def is_book_indexed(book_hash: str, content_hash: str | None = None) -> bool:
     d = DATA_DIR / book_hash
-    return (d / "index.faiss").exists() and (d / "chunks.json").exists()
+    if not (d / "index.faiss").exists():
+        return False
+    meta, _reason = load_validated_index(
+        d,
+        expected_embedding_model=EMBED_MODEL_NAME,
+        expected_content_hash=content_hash,
+    )
+    return meta is not None
 
 
 def process_and_index_pdf(
@@ -174,13 +224,14 @@ def process_and_index_pdf(
     filename: str,
     progress_cb: Callable[[float, str], None] | None = None,
 ) -> dict[str, Any]:
-    """Extract, chunk, batch-embed, and store a PDF once; reuse cached index if already done."""
-    book_hash = compute_hash(pdf_bytes)
+    """Extract, chunk, batch-embed, and store a PDF once; reuse cached index if version & hash match."""
+    content_hash = compute_content_hash(pdf_bytes)
+    book_hash = content_hash[:16]
     bdir = _book_dir(book_hash)
     idx_path = bdir / "index.faiss"
     meta_path = bdir / "chunks.json"
 
-    if is_book_indexed(book_hash):
+    if is_book_indexed(book_hash, content_hash=content_hash):
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         if progress_cb:
             progress_cb(1.0, f"Loaded cached index for {filename} ({len(meta['chunks'])} chunks).")
@@ -236,23 +287,30 @@ def process_and_index_pdf(
 
     # Pre-scan repeated running headers/footers on a sample of pages (fast text pass)
     sample_pages = [doc[i].get_text("text") or "" for i in range(0, page_count, max(1, page_count // 120))]
-    repeated_lines = detect_repeated_lines(sample_pages, min_pages_ratio=0.10, min_count=4)
+    repeated_lines = detect_repeated_lines_v2(sample_pages, min_pages_ratio=0.10, min_count=4)
     current_chapter: str | None = None
+    cleaned_pages: list[dict[str, Any]] = []
 
     for page_idx in range(page_count):
         page_num = page_idx + 1
         raw_text = doc[page_idx].get_text("text") or ""
-        cleaned = clean_pdf_text(raw_text, repeated_lines=repeated_lines)
+        cleaned = clean_document_text(raw_text, repeated_templates=repeated_lines)
         if cleaned:
+            cleaned_pages.append({"page": page_num, "text": cleaned})
             ch_label = detect_chapter_label(cleaned)
             if ch_label:
                 current_chapter = ch_label
             page_chunks = _chunk_page_text(cleaned, page_num, max_seq, CHUNK_OVERLAP_TOKENS, tok_fn)
-            if current_chapter:
-                for pc in page_chunks:
+            for pc in page_chunks:
+                pc["doc_id"] = book_hash
+                if current_chapter:
                     pc["chapter"] = current_chapter
             page_chunks = merge_tiny_chunks(page_chunks, min_words=12, max_words=160)
-            batch_chunks.extend(page_chunks)
+            for pc in page_chunks:
+                pc["doc_id"] = book_hash
+                pc["chunk_id"] = f"{book_hash}:c{len(all_chunks) + len(batch_chunks)}"
+                pc["order_index"] = len(all_chunks) + len(batch_chunks)
+                batch_chunks.append(pc)
             if len(batch_chunks) >= BATCH_SIZE * 2:
                 flush_batch()
 
@@ -276,17 +334,72 @@ def process_and_index_pdf(
     faiss.write_index(index, str(tmp_idx))
     os.replace(tmp_idx, idx_path)
 
+    # Build lightweight parent-child map per page for small-to-big context expansion
+    parent_map: dict[str, dict[str, Any]] = {}
+    p_group: list[dict[str, Any]] = []
+    p_tok = 0
+    p_page: int | None = None
+    p_num = 0
+    for ch in all_chunks:
+        pg = int(ch.get("page", 0))
+        ct = estimate_tokens(ch.get("text", ""))
+        if p_group and (pg != p_page or p_tok + ct > 260):
+            pid = f"{book_hash}:p:{p_page}:{p_num}"
+            parent_map[pid] = {
+                "parent_id": pid,
+                "doc_id": book_hash,
+                "page": p_page,
+                "chapter": p_group[0].get("chapter"),
+                "text": "\n\n".join(x.get("text", "") for x in p_group),
+            }
+            for x in p_group:
+                x["parent_id"] = pid
+            p_num = p_num + 1 if pg == p_page else 0
+            p_group = [ch]
+            p_tok = ct
+            p_page = pg
+        else:
+            p_group.append(ch)
+            p_tok += ct
+            p_page = pg
+    if p_group:
+        pid = f"{book_hash}:p:{p_page}:{p_num}"
+        parent_map[pid] = {
+            "parent_id": pid,
+            "doc_id": book_hash,
+            "page": p_page,
+            "chapter": p_group[0].get("chapter"),
+            "text": "\n\n".join(x.get("text", "") for x in p_group),
+        }
+        for x in p_group:
+            x["parent_id"] = pid
+
+    hierarchy_nodes = [n.to_dict() for n in build_document_hierarchy(cleaned_pages, doc_id=book_hash, title=filename)]
+    manifest = IndexManifest(
+        doc_id=book_hash,
+        content_hash=content_hash,
+        filename=filename,
+        embedding_model=EMBED_MODEL_NAME,
+        embedding_dim=dim,
+        chunk_strategy="parent_child",
+        chunk_config={"target_tokens": CHUNK_TARGET_TOKENS, "overlap_tokens": CHUNK_OVERLAP_TOKENS},
+        page_count=page_count,
+        chunk_count=len(all_chunks),
+        node_count=len(hierarchy_nodes),
+        build_status="complete",
+    )
     meta = {
         "book_hash": book_hash,
         "filename": filename,
         "page_count": page_count,
         "embedding_model": EMBED_MODEL_NAME,
         "dimension": dim,
+        "manifest": manifest.to_dict(),
+        "hierarchy_nodes": hierarchy_nodes,
+        "parent_map": parent_map,
         "chunks": all_chunks,
     }
-    tmp_meta = bdir / "chunks.json.tmp"
-    tmp_meta.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp_meta, meta_path)
+    write_json_atomic(meta_path, meta)
 
     if progress_cb:
         progress_cb(1.0, f"Ready! {page_count} pages → {len(all_chunks)} chunks indexed.")
@@ -306,50 +419,21 @@ def retrieve_top_k(
     top_k: int = TOP_K,
     bm25_weight: float = 0.7,
     expand_neighbors: bool = True,
+    plan: Any = None,
 ) -> list[dict[str, Any]]:
-    """Hybrid dense FAISS + BM25 RRF retrieval with entity boost and optional neighbor expansion."""
-    index, chunks, bm25 = _load_book_index(book_hash)
-
-    embedder = get_embedder()
-    qvec = embedder.encode(
-        [query],
-        batch_size=1,
-        show_progress_bar=False,
-        convert_to_numpy=True,
-        normalize_embeddings=True,
-    )
-    qvec = np.ascontiguousarray(qvec, dtype=np.float32)
-
-    cand_k = min(max(top_k * 3, 15), index.ntotal)
-    if cand_k <= 0:
+    """Hybrid dense FAISS + BM25 + StemmedBM25 RRF retrieval honouring `RetrievalPlan`."""
+    index, chunks, bm25, stemmed_bm25, parent_map = _load_book_index(book_hash)
+    if not chunks or index.ntotal <= 0:
         return []
-    scores, indices = index.search(qvec, cand_k)
-    dense_ranked = [(int(idx), float(score)) for score, idx in zip(scores[0], indices[0]) if 0 <= idx < len(chunks)]
-    dense_map = dict(dense_ranked)
 
-    bm25_scores_map = bm25.score_all(query)
-    bm25_ranked = sorted(bm25_scores_map.items(), key=lambda x: x[1], reverse=True)[:cand_k]
-    bm25_rank_map = {doc_idx: rank for rank, (doc_idx, _sc) in enumerate(bm25_ranked, start=1)}
-    dense_rank_map = {doc_idx: rank for rank, (doc_idx, _sc) in enumerate(dense_ranked, start=1)}
-    fused = rrf_fuse(dense_ranked, bm25_ranked, k=60, dense_weight=1.0, bm25_weight=bm25_weight)
-
-    # Ensure early pages (<=15) enter the candidate pool before entity_boost_scores truncation
-    if re.search(r"\b(?:opening\s+(?:scene|gathering|chapter|pages?)|first\s+chapter|beginning\s+of\s+the\s+book|start\s+of\s+the\s+book)\b", query or "", re.I):
-        fused_ids = {doc_idx for doc_idx, _ in fused}
-        early_indices = [i for i, c in enumerate(chunks) if int(c.get("page", 9999)) <= 15 and i not in fused_ids][:20]
-        if early_indices:
-            early_vecs = np.array([index.reconstruct(i) for i in early_indices], dtype=np.float32)
-            early_sims = (early_vecs @ qvec[0]).tolist()
-            for i, sim in zip(early_indices, early_sims):
-                dense_map[i] = float(sim)
-                fused.append((i, 0.0))
-
-    fused = entity_boost_scores(fused, chunks, query)
-    final_ranked = fused[:top_k]
-
-    hit_indices = [idx for idx, _ in final_ranked]
-    results: list[dict[str, Any]] = []
-    for idx, rrf_sc in final_ranked:
+    def _build_hit(
+        idx: int,
+        rrf_sc: float,
+        dense_map: dict[int, float],
+        dense_rank_map: dict[int, int],
+        bm25_scores_map: dict[int, float],
+        bm25_rank_map: dict[int, int],
+    ) -> dict[str, Any]:
         has_dense = idx in dense_map
         bm25_sc = float(bm25_scores_map.get(idx, 0.0))
         has_bm25 = idx in bm25_rank_map and bm25_sc > 0.0
@@ -359,11 +443,13 @@ def retrieve_top_k(
         if has_bm25:
             channels.append("bm25")
         item: dict[str, Any] = {
+            "chunk_id": chunks[idx].get("chunk_id") or f"{book_hash}:c{idx}",
+            "parent_id": chunks[idx].get("parent_id"),
             "page": chunks[idx]["page"],
             "text": chunks[idx]["text"],
             "doc_id": chunks[idx].get("doc_id") or book_hash,
-            "score": round(float(rrf_sc), 4),         # backward-compat alias for rrf_score
-            "rrf_score": round(float(rrf_sc), 4),     # rank fusion score ONLY (never compare to cosine!)
+            "score": round(float(rrf_sc), 4),
+            "rrf_score": round(float(rrf_sc), 4),
             "dense_score": round(float(dense_map[idx]), 4) if has_dense else None,
             "bm25_score": round(bm25_sc, 4),
             "has_dense": has_dense,
@@ -374,10 +460,111 @@ def retrieve_top_k(
         }
         if chunks[idx].get("chapter"):
             item["chapter"] = chunks[idx]["chapter"]
-        results.append(item)
+        return item
+
+    # 1. Exact page lookup from RetrievalPlan
+    req_page = getattr(plan, "requested_page", None) if plan is not None else None
+    if req_page is not None:
+        pg_indices = [i for i, c in enumerate(chunks) if int(c.get("page", -1)) == int(req_page)]
+        if pg_indices:
+            return [_build_hit(i, 1.0, {}, {}, {}, {}) for i in pg_indices[:top_k]]
+
+    bm25_scores_map = bm25.score_all(query)
+    strategy = getattr(plan, "strategy", None) if plan is not None else None
+
+    # 2. Chapter-scoped retrieval from RetrievalPlan
+    req_chap = (getattr(plan, "requested_chapter", None) or "").lower().strip() if plan is not None else ""
+    if strategy == RetrievalStrategy.CHAPTER_SCOPED and req_chap:
+        chap_indices = [i for i, c in enumerate(chunks) if req_chap in (c.get("chapter") or "").lower()]
+        if chap_indices:
+            chosen = chap_indices[:top_k] if len(chap_indices) <= top_k else sorted(
+                sorted(chap_indices, key=lambda i: bm25_scores_map.get(i, 0.0), reverse=True)[:top_k]
+            )
+            bm25_rank_map = {idx: r for r, idx in enumerate(chosen, start=1)}
+            hits = [_build_hit(i, 0.05, {}, {}, bm25_scores_map, bm25_rank_map) for i in chosen]
+            for h in hits:
+                h["chapter_scoped_match"] = True
+            return attach_non_displacing_context(hits, chunks, parent_map) if expand_neighbors else hits
+
+    # 3. Whole-document hierarchical coverage from RetrievalPlan
+    if strategy == RetrievalStrategy.HIERARCHICAL_GLOBAL:
+        n = len(chunks)
+        third = max(1, n // 3)
+        chosen: list[int] = []
+        for start, end in ((0, third), (third, 2 * third), (2 * third, n)):
+            reg = list(range(start, end))
+            if reg:
+                best = max(reg, key=lambda i: bm25_scores_map.get(i, 0.0))
+                if best not in chosen:
+                    chosen.append(best)
+        for idx, _ in sorted(bm25_scores_map.items(), key=lambda x: x[1], reverse=True):
+            if len(chosen) >= top_k:
+                break
+            if idx not in chosen:
+                chosen.append(idx)
+        chosen.sort()
+        bm25_rank_map = {idx: r for r, idx in enumerate(chosen, start=1)}
+        hits = [_build_hit(i, 0.05, {}, {}, bm25_scores_map, bm25_rank_map) for i in chosen[:top_k]]
+        return attach_non_displacing_context(hits, chunks, parent_map) if expand_neighbors else hits
+
+    # 4. Hybrid Dense + BM25 + StemmedBM25 + RRF
+    cand_budget = getattr(plan, "candidate_budget", 0) if plan is not None else 0
+    cand_k = min(max(top_k * 3, cand_budget, 15), index.ntotal)
+
+    dense_ranked: list[tuple[int, float]] = []
+    qvec = None
+    if strategy != RetrievalStrategy.EXACT_QUOTATION:
+        embedder = get_embedder()
+        qvec = embedder.encode(
+            [query],
+            batch_size=1,
+            show_progress_bar=False,
+            convert_to_numpy=True,
+            normalize_embeddings=True,
+        )
+        qvec = np.ascontiguousarray(qvec, dtype=np.float32)
+        scores, indices = index.search(qvec, cand_k)
+        dense_ranked = [(int(idx), float(score)) for score, idx in zip(scores[0], indices[0]) if 0 <= idx < len(chunks)]
+
+    dense_map = dict(dense_ranked)
+    bm25_ranked = sorted(bm25_scores_map.items(), key=lambda x: x[1], reverse=True)[:cand_k]
+    bm25_rank_map = {doc_idx: rank for rank, (doc_idx, _sc) in enumerate(bm25_ranked, start=1)}
+    dense_rank_map = {doc_idx: rank for rank, (doc_idx, _sc) in enumerate(dense_ranked, start=1)}
+
+    eff_bm25_w = 1.2 if strategy in (RetrievalStrategy.SPARSE_ENTITY, RetrievalStrategy.EXACT_QUOTATION) else bm25_weight
+    fused = rrf_fuse(dense_ranked, bm25_ranked, k=60, dense_weight=1.0, bm25_weight=eff_bm25_w)
+
+    if strategy != RetrievalStrategy.EXACT_QUOTATION:
+        stemmed_ranked = sorted(stemmed_bm25.score_all(query).items(), key=lambda x: x[1], reverse=True)[:cand_k]
+        fused_dict = dict(fused)
+        for rank, (idx, _sc) in enumerate(stemmed_ranked, start=1):
+            fused_dict[idx] = fused_dict.get(idx, 0.0) + 0.35 / (60 + rank)
+        fused = sorted(fused_dict.items(), key=lambda x: x[1], reverse=True)
+
+    # Ensure early pages (<=15) enter the candidate pool before entity disambiguation truncation
+    if re.search(r"\b(?:opening\s+(?:scene|gathering|chapter|pages?)|first\s+chapter|beginning\s+of\s+the\s+book|start\s+of\s+the\s+book)\b", query or "", re.I):
+        fused_ids = {doc_idx for doc_idx, _ in fused}
+        early_indices = [i for i, c in enumerate(chunks) if int(c.get("page", 9999)) <= 15 and i not in fused_ids][:20]
+        if early_indices:
+            if qvec is not None:
+                early_vecs = np.array([index.reconstruct(i) for i in early_indices], dtype=np.float32)
+                early_sims = (early_vecs @ qvec[0]).tolist()
+                for i, sim in zip(early_indices, early_sims):
+                    dense_map[i] = float(sim)
+            for i in early_indices:
+                fused.append((i, 0.0))
+
+    fused = disambiguate_entity_hits(fused, chunks, query)
+    final_ranked = fused[: max(top_k * 2, top_k)]
+    results = [_build_hit(idx, rrf_sc, dense_map, dense_rank_map, bm25_scores_map, bm25_rank_map) for idx, rrf_sc in final_ranked]
+
+    if strategy != RetrievalStrategy.EXACT_QUOTATION:
+        results = select_diverse_evidence(results, top_k=top_k)
+    else:
+        results = results[:top_k]
 
     if expand_neighbors:
-        results = expand_with_neighbors(results, chunks, hit_indices, max_extra_words=80)
+        results = attach_non_displacing_context(results, chunks, parent_map, max_extra_words=80)
     return results
 
 

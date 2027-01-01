@@ -1,0 +1,99 @@
+{
+  "experiments": {
+    "Exp_A_NonStreaming_Baseline": {
+      "tier": "TIER_3_FULL_VALIDATION",
+      "ttft_visible_ms": 467.7,
+      "total_latency_ms": 467.94,
+      "invalid_output_exposed": 0
+    },
+    "Exp_B_Direct_Streaming": {
+      "tier": "TIER_1_DIRECT",
+      "ttft_model_ms": 15.19,
+      "ttft_visible_ms": 22.48,
+      "total_latency_ms": 481.55,
+      "relative_ttft_improvement_pct": 95.19,
+      "invalid_output_exposed": 0
+    },
+    "Exp_C_Buffered_Streaming": {
+      "tier": "TIER_2_BUFFERED",
+      "ttft_model_ms": 15.17,
+      "ttft_validated_ms": 36.54,
+      "total_latency_ms": 490.94,
+      "invalid_output_exposed": 0
+    },
+    "Exp_D_Adaptive_Tier3_StrictRAG": {
+      "tier": "TIER_3_FULL_VALIDATION",
+      "forged_page_999_exposed": false,
+      "answer": "I could not find this information in the uploaded book."
+    },
+    "Exp_E_Compact_Semantic_Continuation": {
+      "compact_prompt_chars": 222,
+      "full_history_baseline_chars": 4500,
+      "prompt_reduction_pct": 95.07,
+      "dedup_stats": {
+        "removed_items": 0,
+        "removed_sentences": 0,
+        "trimmed_overlap_chars": 30
+      },
+      "dedup_clean": true
+    }
+  },
+  "scenarios_50": {
+    "total": 50,
+    "passed": 50,
+    "all_passed": true,
+    "details": {
+      "SCN_01": true,
+      "SCN_02": true,
+      "SCN_03": true,
+      "SCN_04": true,
+      "SCN_05_empty": true,
+      "SCN_06_long": true,
+      "SCN_07_code": true,
+      "SCN_08_table": true,
+      "SCN_09_citation_tier3": true,
+      "SCN_10_multihop_tier3": true,
+      "SCN_11_memory_tier3": true,
+      "SCN_12_translation_tier3": true,
+      "SCN_13_grammar_tier3": true,
+      "SCN_14_cancel_before_token": true,
+      "SCN_15_cancel_during_gen": true,
+      "SCN_16_cancel_during_val": true,
+      "SCN_17_cancel_during_retry": true,
+      "SCN_18_repeated_cancel": true,
+      "SCN_19_topic_replace": true,
+      "SCN_20_lang_change": true,
+      "SCN_21_supersession": true,
+      "SCN_22_late_obsolete": true,
+      "SCN_23_dup_chunk": true,
+      "SCN_24_out_of_order": true,
+      "SCN_25_dup_completion": true,
+      "SCN_26_partial_persist": true,
+      "SCN_27_cont_after_int": true,
+      "SCN_28_cont_after_limit": true,
+      "SCN_29_ambiguous_cont": true,
+      "SCN_30_cont_topic_change": true,
+      "SCN_31_repeated_cont": true,
+      "SCN_32_cont_overlap": true,
+      "SCN_33_cont_drift": true,
+      "SCN_34_int_code": true,
+      "SCN_35_int_json": true,
+      "SCN_36_int_citation": true,
+      "SCN_37_midstream_fail": true,
+      "SCN_38_malformed_stream": true,
+      "SCN_39_slow_consumer": true,
+      "SCN_40_browser_disconnect": true,
+      "SCN_43_app_restart": true,
+      "SCN_41_streamlit_rerun": true,
+      "SCN_42_cli_ctrl_c": true,
+      "SCN_44_mem_del_stream": true,
+      "SCN_45_consent_revoke": true,
+      "SCN_46_doc_remove": true,
+      "SCN_47_user_switch": true,
+      "SCN_48_stale_cont": true,
+      "SCN_49_thinking_leak": true,
+      "SCN_50_unsupported_exposure": true
+    }
+  },
+  "peak_process_rss_mb": 412.99
+}

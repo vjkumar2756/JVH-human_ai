@@ -8,8 +8,8 @@ import uuid
 
 import streamlit as st
 
-from continuation import ContinuationState
 from jvh.contracts import ConversationRequest
+from jvh.streaming import CancellationToken, StreamEventType, make_id
 from jvh.memory import DeletionRequest, DeletionScope, MemoryConsentError, MemoryScope
 from jvh.pipeline import scrub_history_for_forgotten
 from rag import _get_pipeline, compute_hash, handle_request, process_and_index_pdf
@@ -62,8 +62,8 @@ if "book_style" not in st.session_state:
     st.session_state["book_style"] = "Discuss (Natural)"
 if "uploader_key" not in st.session_state:
     st.session_state["uploader_key"] = 0
-if "cont_state" not in st.session_state:
-    st.session_state["cont_state"] = ContinuationState()
+if "active_cancel_token" not in st.session_state:
+    st.session_state["active_cancel_token"] = None
 if "session_user_id" not in st.session_state:
     st.session_state["session_user_id"] = f"ui_{uuid.uuid4().hex[:12]}"
 if "session_profile_id" not in st.session_state:
@@ -89,7 +89,9 @@ def _reset_document_session(new_book_hash: str | None, *, new_book_info: dict | 
     st.session_state["active_book_info"] = new_book_info
     st.session_state["messages"] = []
     st.session_state["conversation_id"] = f"conv_{uuid.uuid4().hex[:12]}"
-    st.session_state["cont_state"].reset(active_doc_id=new_book_hash)
+    if st.session_state.get("active_cancel_token") is not None:
+        st.session_state["active_cancel_token"].cancel(reason="document_switched")
+        st.session_state["active_cancel_token"] = None
 
 with st.sidebar:
     st.subheader("Chat Controls")
@@ -264,7 +266,6 @@ with st.sidebar:
             mem_store.set_consent(ui_scope, allow_facts=False, allow_checkpoints=False, allow_messages=False)
             st.session_state["memory_consent"] = False
             st.session_state["messages"] = []
-            st.session_state["cont_state"].reset(active_doc_id=st.session_state.get("active_book_hash"))
             st.rerun()
 
         if st.button("Delete saved conversation", use_container_width=True):
@@ -283,7 +284,6 @@ with st.sidebar:
             )
             st.session_state["messages"] = []
             st.session_state["conversation_id"] = f"conv_{uuid.uuid4().hex[:12]}"
-            st.session_state["cont_state"].reset(active_doc_id=st.session_state.get("active_book_hash"))
             st.rerun()
 
     st.divider()
@@ -294,7 +294,6 @@ with st.sidebar:
             st.session_state["conversation_id"],
         )
         st.session_state["messages"] = []
-        st.session_state["cont_state"].reset(active_doc_id=st.session_state["active_book_hash"])
         st.rerun()
 
 # Header & active mode pill
@@ -405,6 +404,10 @@ if submission:
             st.rerun()
 
     user_prompt = raw_text
+    if not user_prompt and st.session_state.get("active_cancel_token") is not None:
+        st.session_state["active_cancel_token"].cancel(reason="ui_stop_button")
+        st.session_state["active_cancel_token"] = None
+
     if user_prompt:
         display_prompt = f"📎 `{attached_files[0].name}`\n\n{user_prompt}" if attached_files else user_prompt
         st.session_state["messages"].append({"role": "user", "content": display_prompt})
@@ -429,6 +432,10 @@ if submission:
                     if not (m.get("role") == "assistant" and m.get("sources"))
                 ]
             )
+            if st.session_state.get("active_cancel_token") is not None:
+                st.session_state["active_cancel_token"].cancel(reason="streamlit_rerun_superseded")
+            cancel_tok = CancellationToken(make_id("gen"), 0)
+            st.session_state["active_cancel_token"] = cancel_tok
             req = ConversationRequest(
                 message=user_prompt,
                 user_id=st.session_state["session_user_id"],
@@ -441,11 +448,28 @@ if submission:
                 memory_consent=bool(st.session_state["memory_consent"]),
                 interaction_mode=interaction_mode,
                 writing_coach=coach_flag,
+                stream=True,
+                cancel_token=cancel_tok,
             )
 
             try:
-                with st.spinner("Thinking..."):
-                    res = handle_request(req)
+                stop_col, _ = st.columns([1, 4])
+                with stop_col:
+                    if st.button("Stop generating", key="stop_generating_btn"):
+                        cancel_tok.cancel(reason="ui_stop_button")
+                stream_placeholder = st.empty()
+                streamed_buf: list[str] = []
+                pipe_inst = _get_pipeline()
+                ev_iter, holder = pipe_inst.stream_handle(req)
+                for ev in ev_iter:
+                    if ev.event_type in (StreamEventType.TEXT_DELTA, StreamEventType.VALIDATED_TEXT) and ev.text:
+                        streamed_buf.append(ev.text)
+                        stream_placeholder.markdown("".join(streamed_buf) + " ▌")
+                if holder.get("error") is not None:
+                    raise holder["error"]
+                res_obj = holder.get("response")
+                res = res_obj.to_dict() if res_obj is not None else handle_request(req)
+                st.session_state["active_cancel_token"] = None
 
                 if os.environ.get("JVH_DEBUG") == "1":
                     rt = res.get("routing") or {}
@@ -458,8 +482,10 @@ if submission:
                         flush=True,
                     )
 
-                st.markdown(res["answer"])
-                if res.get("truncated"):
+                stream_placeholder.markdown(res["answer"])
+                if res.get("interrupted"):
+                    st.caption("⏹️ Generation interrupted — type 'continue' to resume.")
+                elif res.get("truncated"):
                     st.caption("⚠️ Reply reached the token limit — ask 'continue' to see more.")
                 if res.get("sources"):
                     ret_str = ", ".join(str(p) for p in res.get("retrieved_pages", res.get("pages", [])))

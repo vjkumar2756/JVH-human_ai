@@ -9,6 +9,7 @@ from jvh.config import get_runtime_config
 from jvh.contracts import ConversationRequest
 from jvh.memory import MemoryScope, generate_ephemeral_identity, save_conversation_jsonl
 from jvh.pipeline import ConversationalPipeline
+from jvh.streaming import CancellationToken, StreamEventType, make_id
 
 
 def read_user_input() -> str:
@@ -120,6 +121,7 @@ def main() -> None:
             if not user_input:
                 continue
 
+            cancel_tok = CancellationToken(make_id("gen"), 0)
             req = ConversationRequest(
                 message=user_input,
                 user_id=cli_user_id,
@@ -128,24 +130,52 @@ def main() -> None:
                 history=list(history),
                 interaction_mode="chat",
                 memory_consent=memory_consent,
+                stream=True,
+                cancel_token=cancel_tok,
             )
-            res = pipeline.handle(req).to_dict()
-            answer = res["answer"]
+            print("\nAI: ", end="", flush=True)
+            ev_iter, holder = pipeline.stream_handle(req)
+            streamed_any = False
+            try:
+                for ev in ev_iter:
+                    if ev.event_type in (StreamEventType.TEXT_DELTA, StreamEventType.VALIDATED_TEXT) and ev.text:
+                        print(ev.text, end="", flush=True)
+                        streamed_any = True
+            except KeyboardInterrupt:
+                cancel_tok.cancel(reason="cli_ctrl_c")
+                for _ in ev_iter:
+                    pass
+                print("\n[Interrupted by user]")
 
-            print(f"\nAI: {answer}")
-            if res.get("truncated"):
-                print("[Note: Response reached the token limit — type 'continue' for more.]")
+            res_obj = holder.get("response")
+            if res_obj is None:
+                if holder.get("error") is not None:
+                    raise holder["error"]
+                res = {"answer": "", "truncated": False, "interrupted": True, "mode": "", "retrieval_used": False}
+            else:
+                res = res_obj.to_dict()
+            answer = res["answer"]
+            if not streamed_any and answer:
+                print(answer, end="", flush=True)
             print()
 
-            history.append({"role": "user", "content": user_input})
-            history.append(
-                {
-                    "role": "assistant",
-                    "content": answer,
-                    "mode": res.get("mode", ""),
-                    "retrieval_used": res.get("retrieval_used", False),
-                }
-            )
+            if res.get("truncated") and not res.get("interrupted"):
+                print("[Note: Response reached the token limit — type 'continue' for more.]")
+            elif res.get("interrupted"):
+                print("[Note: Response interrupted — type 'continue' to resume or ask a new question.]")
+            print()
+
+            if answer:
+                history.append({"role": "user", "content": user_input})
+                history.append(
+                    {
+                        "role": "assistant",
+                        "content": answer,
+                        "mode": res.get("mode", ""),
+                        "retrieval_used": res.get("retrieval_used", False),
+                        "interrupted": res.get("interrupted", False),
+                    }
+                )
 
         except (KeyboardInterrupt, EOFError):
             if history:

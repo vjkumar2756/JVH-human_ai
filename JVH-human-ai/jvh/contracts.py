@@ -38,6 +38,7 @@ class ConversationRequest:
     history: list[dict[str, Any]] = field(default_factory=list)
     book_hash: str | None = None
     book_name: str | None = None
+    authorized_doc_ids: tuple[str, ...] = ()
     strict_book: bool = False
     top_k: int = RAG_TOP_K
     memory_consent: bool = False
@@ -45,6 +46,9 @@ class ConversationRequest:
     writing_coach: bool = False
     think: bool | None = None
     config_override: RuntimeConfig | None = None
+    stream: bool = False
+    cancel_token: Any = None
+    stream_callback: Any = None
 
     def validate(self) -> None:
         """Raise ValueError on structurally invalid requests."""
@@ -148,6 +152,10 @@ class ConversationResponse:
     warnings: list[str] = field(default_factory=list)
     metrics: dict[str, Any] = field(default_factory=dict)
     tool: str | None = None
+    response_id: str = ""
+    lifecycle_state: str = "COMPLETED"
+    interrupted: bool = False
+    delivery_tier: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize to backward-compatible dict with full provenance fields."""
@@ -171,6 +179,10 @@ class ConversationResponse:
             "truncated": self.truncated,
             "warnings": list(self.warnings),
             "metrics": dict(self.metrics),
+            "response_id": self.response_id,
+            "lifecycle_state": self.lifecycle_state,
+            "interrupted": self.interrupted,
+            "delivery_tier": self.delivery_tier,
         }
         if self.tool is not None:
             out["tool"] = self.tool

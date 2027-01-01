@@ -6,6 +6,7 @@ Shared by both CLI (`main.py`) and Streamlit UI (`app.py` / `rag.py`).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import inspect
 import re
 import threading
 import time
@@ -56,6 +57,28 @@ from .context_budget import (
     select_relevant_history,
 )
 from .language import normalize_query_for_retrieval, normalize_unicode
+from .streaming import (
+    BoundedStreamBuffer,
+    CancellationToken,
+    ContinuationManager,
+    DeliveryTier,
+    IncrementalUtf8Decoder,
+    InferenceCoordinator,
+    InterruptionKind,
+    ResponseLifecycle,
+    ResponseState,
+    SessionGenerationCoordinator,
+    StreamEvent,
+    StreamEventGuard,
+    StreamEventType,
+    ThinkingTagFilter,
+    build_semantic_continuation_prompt,
+    classify_interruption,
+    deduplicate_continuation_output,
+    make_id,
+    safely_close_interrupted_structure,
+    select_delivery_tier,
+)
 from .memory import (
     DeletionRequest,
     DeletionScope,
@@ -77,6 +100,24 @@ from .episodic import (
     EpisodicMemoryStore,
     format_episodic_prompt_block,
 )
+from .doc_rag import (
+    DerivedDocumentIndexRegistry,
+    RetrievalPlan,
+    RetrievalStrategy,
+    build_retrieval_plan,
+)
+from .reasoning import (
+    EvidenceChain,
+    EvidenceNode,
+    ReasoningCacheRegistry,
+    build_evidence_chain,
+    build_reasoning_plan,
+    format_evidence_chain_prompt_block,
+    run_multihop_document_retrieval,
+    run_multihop_memory_retrieval,
+    validate_multihop_answer,
+)
+from book_intelligence import detect_literary_dimensions, sort_hits_chronologically
 from .memory_retrieval import (
     DerivedMemoryIndex,
     RetrievalBudget,
@@ -186,6 +227,8 @@ def _candidate_is_relevant(hit: dict[str, Any], *, require_strong: bool = False)
         return True
     # Also allow a slightly lower sparse hit only if explicitly marked as a BM25 hit AND has lexical support
     if not require_strong and hit.get("has_bm25") and b_sc >= RAG_BM25_MIN_SCORE:
+        return True
+    if not require_strong and hit.get("chapter_scoped_match"):
         return True
     return False
 
@@ -370,6 +413,13 @@ class ConversationalPipeline:
         # Phase 18: lightweight episodic index & store (backed by existing MemoryStore.episodes)
         self.episodic_index = DerivedEpisodicIndex(self.memory, register_deletion_handler=True)
         self.episodic_store = EpisodicMemoryStore(self.memory, derived_index=self.episodic_index, clock=clock)
+        # Phase 19: versioned document RAG registry with Phase 07 deletion-epoch fencing
+        self.doc_rag_registry = DerivedDocumentIndexRegistry()
+        self.memory.register_derived_deletion_handler("doc_rag_index", self.doc_rag_registry.handle_memory_deletion)
+        # Phase 20: multi-hop reasoning cache invalidation registry
+        self.reasoning_registry = ReasoningCacheRegistry()
+        self.memory.register_derived_deletion_handler("reasoning_cache", self.reasoning_registry.handle_memory_deletion)
+        self._last_book_hash: dict[tuple[str, str, str], str | None] = {}
         self._default_allow_episodes: bool = False
         self._retrieve_fn = retrieve_fn
         self._metadata_fn = metadata_fn
@@ -399,6 +449,10 @@ class ConversationalPipeline:
         self.budget_manager = ContextBudgetManager()
         # Injectable deterministic clock & timezone provider (Phase 16).
         self.clock = clock or ClockProvider()
+        # Phase 21: unified response lifecycle, generation supersession, inference coordination & continuation.
+        self.generation_coordinator = SessionGenerationCoordinator()
+        self.inference_coordinator = InferenceCoordinator()
+        self.continuation_manager = ContinuationManager()
 
     def close(self) -> None:
         """Release derived in-memory index resources cleanly."""
@@ -726,6 +780,19 @@ class ConversationalPipeline:
         with self._state_lock:
             self._forgotten_terms.pop((user_id.strip(), profile_id.strip()), None)
 
+    def cancel_active_generation(
+        self,
+        user_id: str,
+        profile_id: str,
+        conversation_id: str,
+        *,
+        reason: str = "user_stop",
+    ) -> str | None:
+        """Cancel the currently active generation for a session, if any."""
+        return self.generation_coordinator.cancel_active(
+            user_id, profile_id, conversation_id, reason=reason
+        )
+
     def reset_dialogue_session(
         self,
         user_id: str,
@@ -734,6 +801,10 @@ class ConversationalPipeline:
         project_id: str = "",
     ) -> None:
         """Reset the authoritative dialogue state for a single conversation session."""
+        self.generation_coordinator.cancel_active(
+            user_id, profile_id, conversation_id, reason="session_reset"
+        )
+        self.continuation_manager.reset_session(user_id, profile_id, conversation_id)
         self.dialogue_state_store.reset_session(
             user_id, profile_id, conversation_id, project_id=project_id
         )
@@ -748,6 +819,7 @@ class ConversationalPipeline:
     ) -> None:
         """Invalidate references to a removed/switched document across dialogue states."""
         if removed_doc_id:
+            self.continuation_manager.invalidate_document(removed_doc_id)
             self.dialogue_state_store.invalidate_document(
                 user_id,
                 profile_id,
@@ -770,6 +842,7 @@ class ConversationalPipeline:
         tokens = tuple(getattr(del_res, "ephemeral_redaction_tokens", ()) or ())
         if tokens:
             self.record_ephemeral_redaction(user_id, profile_id, tokens)
+        self.continuation_manager.invalidate_owner(user_id, profile_id)
         fv = int(getattr(del_res, "fence_version", 0) or 0)
         self.dialogue_state_store.invalidate_for_deletion(
             user_id,
@@ -1036,36 +1109,87 @@ class ConversationalPipeline:
         history: list[dict[str, str]] | None,
         book_hash: str | None,
         top_k: int,
+        *,
+        dialogue_state: Any = None,
+        forgotten_terms: set[str] | tuple[str, ...] = (),
+        authorized_doc_ids: tuple[str, ...] = (),
+        epoch_valid_fn: Callable[[str], bool] | None = None,
+        plan_out: dict[str, Any] | None = None,
     ) -> tuple[list[dict[str, Any]], bool, float, bool, list[str]]:
-        """Retrieve & filter candidates per-hit with strict doc_id scope and separate channel thresholds.
+        """Retrieve & filter candidates using typed RetrievalPlan, doc_id scope, and separate channel thresholds.
 
         Returns `(filtered_hits, retrieval_used, retrieval_ms, retrieval_attempted, warnings)`.
         """
-        if not book_hash or decision.should_retrieve == "none":
+        auth_docs = tuple(d for d in authorized_doc_ids if d) or ((book_hash,) if book_hash else ())
+        plan = build_retrieval_plan(
+            user_text,
+            should_retrieve=decision.should_retrieve,
+            primary_mode=decision.primary_mode,
+            doc_scope=book_hash,
+            history=history,
+            dialogue_state=dialogue_state,
+            top_k=top_k,
+            forgotten_terms=forgotten_terms,
+        )
+        if plan_out is not None:
+            plan_out.update(plan.to_safe_dict())
+
+        if (not book_hash and not auth_docs) or decision.should_retrieve == "none" or plan.strategy == RetrievalStrategy.NONE:
             return [], False, 0.0, False, []
 
         t0 = time.perf_counter()
         warnings: list[str] = []
-        query = (
-            _rewrite_query_with_history(user_text, history)
-            if decision.should_retrieve == "book_followup"
-            else user_text
-        )
+        query = plan.rewritten_query
         # Retrieval-only query normalization for Roman Hindi / Hinglish (never alters user_text)
         intent_dec = getattr(decision, "intent_decision", None)
         lang_ctx = getattr(intent_dec, "language_context", None) if intent_dec is not None else None
         if decision.language == "hinglish" or (lang_ctx is not None and lang_ctx.normalization_eligible):
             query = normalize_query_for_retrieval(query)
         retriever = self._retrieve_fn or self._default_retrieve
-        raw_hits = retriever(book_hash, query, top_k)
+        try:
+            sig = inspect.signature(retriever)
+            accepts_plan = "plan" in sig.parameters or any(
+                p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+            )
+        except (TypeError, ValueError):
+            accepts_plan = False
+
+        # Phase 20: typed ReasoningPlan + bounded multi-hop retrieval (single-hop fast path preserved)
+        r_plan = build_reasoning_plan(
+            user_text,
+            primary_mode=decision.primary_mode,
+            should_retrieve=decision.should_retrieve,
+            authorized_doc_ids=auth_docs,
+            history=history,
+        )
+        if r_plan.requires_multihop and decision.should_retrieve in ("book_explicit", "book_followup"):
+            def _wrapped_ret(d_id: str, q_str: str, k_val: int, sub_p: RetrievalPlan | None) -> list[dict[str, Any]]:
+                if accepts_plan:
+                    return retriever(d_id, q_str, k_val, plan=sub_p)
+                return retriever(d_id, q_str, k_val)
+            raw_hits, _anchors, mh_meta = run_multihop_document_retrieval(
+                r_plan,
+                _wrapped_ret,
+                top_k=top_k,
+                forgotten_terms=forgotten_terms,
+                epoch_valid_fn=epoch_valid_fn,
+            )
+            if plan_out is not None:
+                plan_out["reasoning"] = r_plan.to_safe_dict()
+                plan_out["multihop"] = mh_meta
+        else:
+            if plan_out is not None:
+                plan_out["reasoning"] = r_plan.to_safe_dict()
+            raw_hits = retriever(book_hash, query, top_k, plan=plan) if accepts_plan else retriever(book_hash, query, top_k)
         dt_ms = (time.perf_counter() - t0) * 1000.0
 
-        # Enforce document identity scope: drop any hit tagged with a different doc_id
+        # Enforce document identity scope: drop any hit tagged with an unauthorized doc_id
         scoped_hits: list[dict[str, Any]] = []
         blocked_docs = 0
+        allowed_set = set(auth_docs)
         for h in raw_hits or []:
             hid = h.get("doc_id")
-            if hid is not None and hid != book_hash:
+            if hid is not None and hid not in allowed_set:
                 blocked_docs += 1
                 continue
             scoped_hits.append(h)
@@ -1082,10 +1206,17 @@ class ConversationalPipeline:
             if not has_strong:
                 return [], False, dt_ms, True, warnings
             filtered = [h for h in hits if _candidate_is_relevant(h, require_strong=False)]
-            return filtered, bool(filtered), dt_ms, True, warnings
+        else:
+            # book_explicit / book_followup: accept dense-relevant OR calibrated sparse-only hits
+            filtered = [h for h in hits if _candidate_is_relevant(h, require_strong=False)]
 
-        # book_explicit / book_followup: accept dense-relevant OR calibrated sparse-only hits
-        filtered = [h for h in hits if _candidate_is_relevant(h, require_strong=False)]
+        # Phase 19: preserve chronological order for chapter-scoped or timeline/progression literary queries
+        if filtered and (
+            plan.strategy == RetrievalStrategy.CHAPTER_SCOPED
+            or any(d in ("narrative_chronology", "emotional_transitions", "character_development") for d in detect_literary_dimensions(user_text))
+        ):
+            filtered = sort_hits_chronologically(filtered)
+
         return filtered, bool(filtered), dt_ms, True, warnings
 
     def _validate_candidate_answer(
@@ -1369,6 +1500,201 @@ class ConversationalPipeline:
             est_prompt = self.budget_manager.estimator.estimate_messages_total(messages, think=think)
             self.budget_manager.estimator.record_runtime_observation(est_prompt, prompt_tok)
         return content, truncated, prompt_tok, eval_tok, done_reason, tok_s, None
+
+    def _call_ollama_stream(
+        self,
+        messages: list[dict[str, str]],
+        mode: str,
+        *,
+        generation_id: str,
+        cancel_token: CancellationToken | None = None,
+        on_chunk: Callable[[str], None] | None = None,
+        num_predict_override: int | None = None,
+        temperature_override: float | None = None,
+        think: bool = False,
+    ) -> dict[str, Any]:
+        """Streaming Ollama invocation with cooperative cancellation, UTF-8 decoding & thinking-tag stripping."""
+        t0 = time.perf_counter()
+        if cancel_token is not None and cancel_token.is_cancelled:
+            return {
+                "content": "",
+                "truncated": False,
+                "prompt_tok": 0,
+                "eval_tok": 0,
+                "done_reason": "cancelled",
+                "tok_s": 0.0,
+                "call_err": None,
+                "cancelled": True,
+                "ttft_model_ms": None,
+                "premature_eos": False,
+            }
+
+        if not self.inference_coordinator.acquire(generation_id, cancel_token):
+            cancelled = bool(cancel_token is not None and cancel_token.is_cancelled)
+            return {
+                "content": "",
+                "truncated": False,
+                "prompt_tok": 0,
+                "eval_tok": 0,
+                "done_reason": "cancelled" if cancelled else "coordinator_timeout",
+                "tok_s": 0.0,
+                "call_err": None if cancelled else "inference_coordinator_timeout",
+                "cancelled": cancelled,
+                "ttft_model_ms": None,
+                "premature_eos": False,
+            }
+
+        options = build_chat_options(
+            mode,
+            self.config,
+            num_predict_override=num_predict_override,
+            temperature_override=temperature_override,
+        )
+        chat_kwargs: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "stream": True,
+            "keep_alive": self.config.keep_alive,
+            "options": options,
+        }
+        if think or self._capabilities is None or self._capabilities.supports_thinking:
+            chat_kwargs["think"] = think
+
+        utf8_dec = IncrementalUtf8Decoder()
+        think_filter = ThinkingTagFilter()
+        parts: list[str] = []
+        prompt_tok = 0
+        eval_tok = 0
+        eval_dur_ns = 0
+        done_reason = ""
+        done_seen = False
+        ttft_model_ms: float | None = None
+        stream_iter: Any = None
+        cancelled = False
+
+        def _close_iter() -> None:
+            it = stream_iter
+            if it is not None and hasattr(it, "close"):
+                try:
+                    it.close()
+                except Exception:
+                    pass
+
+        if cancel_token is not None:
+            cancel_token.on_cancel(_close_iter)
+
+        try:
+            stream_iter = self._client.chat(**chat_kwargs)
+            if cancel_token is not None and cancel_token.is_cancelled:
+                _close_iter()
+                cancelled = True
+            else:
+                for chunk in stream_iter:
+                    if cancel_token is not None and cancel_token.is_cancelled:
+                        cancelled = True
+                        _close_iter()
+                        break
+
+                    if ttft_model_ms is None:
+                        ttft_model_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+                    if isinstance(chunk, dict):
+                        if chunk.get("error"):
+                            raise RuntimeError(str(chunk["error"]))
+                        raw_msg = chunk.get("message") or {}
+                        raw_piece = raw_msg.get("content", "") if isinstance(raw_msg, dict) else ""
+                        is_done = bool(chunk.get("done", False))
+                        dr = str(chunk.get("done_reason") or "")
+                        pt = int(chunk.get("prompt_eval_count") or 0)
+                        et = int(chunk.get("eval_count") or 0)
+                        ed = int(chunk.get("eval_duration") or 0)
+                    else:
+                        msg_obj = getattr(chunk, "message", None)
+                        raw_piece = getattr(msg_obj, "content", "") if msg_obj is not None else ""
+                        is_done = bool(getattr(chunk, "done", False))
+                        dr = str(getattr(chunk, "done_reason", "") or "")
+                        pt = int(getattr(chunk, "prompt_eval_count", 0) or 0)
+                        et = int(getattr(chunk, "eval_count", 0) or 0)
+                        ed = int(getattr(chunk, "eval_duration", 0) or 0)
+
+                    decoded = utf8_dec.feed(raw_piece)
+                    visible = think_filter.feed(decoded)
+                    if visible:
+                        parts.append(visible)
+                        if on_chunk is not None:
+                            on_chunk(visible)
+
+                    if pt > 0:
+                        prompt_tok = pt
+                    if et > 0:
+                        eval_tok = et
+                    if ed > 0:
+                        eval_dur_ns = ed
+                    if dr:
+                        done_reason = dr
+                    if is_done:
+                        done_seen = True
+                        break
+
+                if not cancelled:
+                    tail = think_filter.feed(utf8_dec.flush()) + think_filter.flush()
+                    if tail:
+                        parts.append(tail)
+                        if on_chunk is not None:
+                            on_chunk(tail)
+        except Exception as exc:
+            if cancel_token is not None and cancel_token.is_cancelled:
+                cancelled = True
+            else:
+                err_text = str(exc)
+                low_err = err_text.lower()
+                if "not found" in low_err or "404" in low_err:
+                    err_code = f"model_not_found:{self.model}"
+                elif "timeout" in low_err or "timed out" in low_err:
+                    err_code = f"ollama_timeout:{self.config.request_timeout_s}s"
+                elif "think" in low_err and "support" in low_err:
+                    err_code = f"unsupported_think_mode:{self.model}"
+                else:
+                    err_code = f"ollama_unavailable:{err_text[:120]}"
+                return {
+                    "content": "".join(parts).strip(),
+                    "truncated": False,
+                    "prompt_tok": prompt_tok,
+                    "eval_tok": eval_tok,
+                    "done_reason": "error",
+                    "tok_s": 0.0,
+                    "call_err": err_code,
+                    "cancelled": False,
+                    "ttft_model_ms": ttft_model_ms,
+                    "premature_eos": bool(parts),
+                }
+        finally:
+            _close_iter()
+            self.inference_coordinator.release(generation_id)
+
+        content = "".join(parts).strip()
+        premature_eos = (not cancelled) and (not done_seen) and (done_reason == "")
+        if cancelled:
+            done_reason = "cancelled"
+        elif premature_eos and not done_reason:
+            done_reason = "premature_eos"
+        truncated = done_reason == "length"
+        tok_s = round(eval_tok / (eval_dur_ns / 1e9), 2) if eval_dur_ns > 0 else 0.0
+        if prompt_tok > 0:
+            est_prompt = self.budget_manager.estimator.estimate_messages_total(messages, think=think)
+            self.budget_manager.estimator.record_runtime_observation(est_prompt, prompt_tok)
+        return {
+            "content": content,
+            "truncated": truncated,
+            "prompt_tok": prompt_tok,
+            "eval_tok": eval_tok,
+            "done_reason": done_reason,
+            "tok_s": tok_s,
+            "call_err": "premature_eos" if premature_eos and not content else None,
+            "cancelled": cancelled,
+            "ttft_model_ms": ttft_model_ms,
+            "premature_eos": premature_eos,
+        }
 
     def _load_authorized_memory_snapshot(
         self,
@@ -1713,6 +2039,10 @@ class ConversationalPipeline:
         writing_contract: Any | None = None,
         is_retry: bool = False,
         retry_reason: str | None = None,
+        stream: bool = False,
+        generation_id: str = "",
+        cancel_token: CancellationToken | None = None,
+        on_raw_chunk: Callable[[str], None] | None = None,
     ) -> dict[str, Any]:
         """Authoritative single guarded model-dispatch boundary (Phase 07.4).
 
@@ -1728,6 +2058,27 @@ class ConversationalPipeline:
         max_loops = self._MAX_CONTEXT_REBUILDS + 2
 
         for _attempt in range(max_loops):
+            if cancel_token is not None and cancel_token.is_cancelled:
+                return {
+                    "aborted": True,
+                    "cancelled": True,
+                    "content": "",
+                    "truncated": False,
+                    "prompt_tok": 0,
+                    "eval_tok": 0,
+                    "done_reason": "cancelled",
+                    "tok_s": 0.0,
+                    "call_err": None,
+                    "dispatched_fv": turn_ctx.base_fence_version,
+                    "deleted_in_flight": False,
+                    "caps": caps,
+                    "overrides": overrides,
+                    "user_name": user_name,
+                    "messages": messages,
+                    "spec_meta": spec_meta,
+                    "ttft_model_ms": None,
+                    "premature_eos": False,
+                }
             live_db_fv = self.memory.get_max_deletion_fence(owner_key[0], owner_key[1])
             facts_allowed, live_consent_ver = self.memory.authorize_channel(
                 mem_scope, "allow_facts", request_permission=bool(request_memory_consent)
@@ -1831,15 +2182,68 @@ class ConversationalPipeline:
 
             dispatched_fv = turn_ctx.base_fence_version
             turn_ctx.status = "DISPATCHED"
-            content, truncated, prompt_tok, eval_tok, done_reason, tok_s, call_err = (
-                self._call_ollama(
+            ttft_model_ms: float | None = None
+            premature_eos = False
+            cancelled = False
+            if stream:
+                s_res = self._call_ollama_stream(
                     dispatch_messages,
                     decision.primary_mode,
+                    generation_id=generation_id or turn_ctx.turn_id,
+                    cancel_token=cancel_token,
+                    on_chunk=on_raw_chunk,
                     num_predict_override=num_predict,
                     temperature_override=temperature,
                     think=think,
                 )
-            )
+                content = s_res["content"]
+                truncated = s_res["truncated"]
+                prompt_tok = s_res["prompt_tok"]
+                eval_tok = s_res["eval_tok"]
+                done_reason = s_res["done_reason"]
+                tok_s = s_res["tok_s"]
+                call_err = s_res["call_err"]
+                cancelled = bool(s_res["cancelled"])
+                ttft_model_ms = s_res["ttft_model_ms"]
+                premature_eos = bool(s_res["premature_eos"])
+            else:
+                gen_id = generation_id or turn_ctx.turn_id
+                if not self.inference_coordinator.acquire(gen_id, cancel_token):
+                    cancelled = bool(cancel_token is not None and cancel_token.is_cancelled)
+                    return {
+                        "aborted": True,
+                        "cancelled": cancelled,
+                        "content": "",
+                        "truncated": False,
+                        "prompt_tok": 0,
+                        "eval_tok": 0,
+                        "done_reason": "cancelled" if cancelled else "coordinator_timeout",
+                        "tok_s": 0.0,
+                        "call_err": None if cancelled else "inference_coordinator_timeout",
+                        "dispatched_fv": dispatched_fv,
+                        "deleted_in_flight": False,
+                        "caps": caps,
+                        "overrides": overrides,
+                        "user_name": user_name,
+                        "messages": messages,
+                        "spec_meta": spec_meta,
+                        "ttft_model_ms": None,
+                        "premature_eos": False,
+                    }
+                try:
+                    content, truncated, prompt_tok, eval_tok, done_reason, tok_s, call_err = (
+                        self._call_ollama(
+                            dispatch_messages,
+                            decision.primary_mode,
+                            num_predict_override=num_predict,
+                            temperature_override=temperature,
+                            think=think,
+                        )
+                    )
+                finally:
+                    self.inference_coordinator.release(gen_id)
+                if cancel_token is not None and cancel_token.is_cancelled:
+                    cancelled = True
             post_llm_db_fv = self.memory.get_max_deletion_fence(owner_key[0], owner_key[1])
             deleted_in_flight = post_llm_db_fv != dispatched_fv
             if deleted_in_flight:
@@ -1849,6 +2253,7 @@ class ConversationalPipeline:
 
             return {
                 "aborted": False,
+                "cancelled": cancelled,
                 "content": content,
                 "truncated": truncated,
                 "prompt_tok": prompt_tok,
@@ -1863,6 +2268,8 @@ class ConversationalPipeline:
                 "user_name": user_name,
                 "messages": messages,
                 "spec_meta": spec_meta,
+                "ttft_model_ms": ttft_model_ms,
+                "premature_eos": premature_eos,
             }
 
         turn_ctx.status = "ABORTED"
@@ -1933,6 +2340,10 @@ class ConversationalPipeline:
         warnings: list[str] | None = None,
         metrics: dict[str, Any] | None = None,
         tool: str | None = None,
+        response_id: str = "",
+        lifecycle_state: str = "COMPLETED",
+        interrupted: bool = False,
+        delivery_tier: str = "",
     ) -> ConversationResponse:
         ev = evidence or EvidenceProvenance(
             book_hash=request.book_hash,
@@ -1953,6 +2364,10 @@ class ConversationalPipeline:
             warnings=list(warnings) if warnings else [],
             metrics=dict(metrics) if metrics else {},
             tool=tool,
+            response_id=response_id,
+            lifecycle_state=lifecycle_state,
+            interrupted=interrupted,
+            delivery_tier=delivery_tier,
         )
 
     def handle(self, request: ConversationRequest) -> ConversationResponse:
@@ -2069,6 +2484,100 @@ class ConversationalPipeline:
         ds_expected_cv = int(_ds_init_cv)
 
         # 3b. Context-Sensitive Intent & Mode Routing (Phase 09/10/11)
+        _active_gen_before = self.generation_coordinator.current_generation(
+            user_id, profile_id, request.conversation_id
+        )
+        _session_gen, _cancel_tok, _superseded_gen_id = self.generation_coordinator.begin_generation(
+            user_id, profile_id, request.conversation_id
+        )
+        if request.cancel_token is not None and isinstance(request.cancel_token, CancellationToken):
+            _ext_tok = request.cancel_token
+            if _ext_tok.is_cancelled:
+                _cancel_tok.cancel(reason=_ext_tok.reason or "external_cancel")
+            else:
+                _ext_tok.on_cancel(lambda: _cancel_tok.cancel(reason=_ext_tok.reason or "external_cancel"))
+
+        _response_id = make_id("resp")
+        _generation_id = _cancel_tok.generation_id
+        _lifecycle = ResponseLifecycle(
+            turn_id=turn_ctx.turn_id,
+            response_id=_response_id,
+            generation_id=_generation_id,
+            session_generation=_session_gen,
+            user_id=user_id,
+            profile_id=profile_id,
+            conversation_id=request.conversation_id,
+            fence_version=turn_ctx.base_fence_version,
+            consent_version=int(_ds_init_cv),
+        )
+        _lifecycle.transition(ResponseState.PLANNING, reason="intent_and_context_planning")
+
+        _existing_cont = self.continuation_manager.get(user_id, profile_id, request.conversation_id)
+        _int_kind, _int_lang_ov = classify_interruption(
+            raw,
+            has_active_generation=bool(_superseded_gen_id),
+            has_unfinished_response=bool(_existing_cont and _existing_cont.can_continue()),
+        )
+        if _int_kind == InterruptionKind.EXPLICIT_CANCEL:
+            _lifecycle.finalize_once(ResponseState.CANCELLED, delivered_text="", reason="explicit_user_cancel")
+            self.generation_coordinator.release_generation(user_id, profile_id, request.conversation_id, _generation_id)
+            dt = (time.perf_counter() - t_start) * 1000.0
+            return self._make_response(
+                request,
+                answer="Stopped.",
+                mode="interruption_cancel",
+                routing=RoutingSummary(primary_mode="interruption_cancel", should_retrieve="none", reason="explicit_cancel"),
+                response_id=_response_id,
+                lifecycle_state=_lifecycle.state.value,
+                interrupted=False,
+                metrics={"latency_ms": round(dt, 1), "retrieval_ms": 0.0, "prompt_tokens": 0, "eval_tokens": 0, "extra_calls": 0, "model": self.model, "num_ctx": self.config.num_ctx},
+            )
+
+        _is_continuation = False
+        _cont_rec_active = None
+        if _int_kind == InterruptionKind.CONTINUATION:
+            if (
+                _existing_cont is None
+                or _existing_cont.book_hash != book_hash
+                or _existing_cont.fence_version != turn_ctx.base_fence_version
+                or _existing_cont.consent_version != int(_ds_init_cv)
+            ):
+                _lifecycle.transition(ResponseState.READY, reason="continuation_noop")
+                _lifecycle.finalize_once(ResponseState.COMPLETED, delivered_text="", reason="no_eligible_continuation")
+                self.generation_coordinator.release_generation(user_id, profile_id, request.conversation_id, _generation_id)
+                dt = (time.perf_counter() - t_start) * 1000.0
+                return self._make_response(
+                    request,
+                    answer="There is no unfinished response to continue — feel free to ask a new question.",
+                    mode="continuation_noop",
+                    routing=RoutingSummary(primary_mode="continuation_noop", should_retrieve="none", reason="no_eligible_continuation"),
+                    response_id=_response_id,
+                    lifecycle_state=_lifecycle.state.value,
+                    metrics={"latency_ms": round(dt, 1), "retrieval_ms": 0.0, "prompt_tokens": 0, "eval_tokens": 0, "extra_calls": 0, "model": self.model, "num_ctx": self.config.num_ctx},
+                )
+            if not _existing_cont.can_continue():
+                _stop_msg = (
+                    f"Reached the maximum continuation limit ({_existing_cont.max_continuations}) for this response."
+                    if _existing_cont.continuation_count >= _existing_cont.max_continuations
+                    else "The previous answer is already complete — nothing more left to continue."
+                )
+                _lifecycle.transition(ResponseState.READY, reason="continuation_noop")
+                _lifecycle.finalize_once(ResponseState.COMPLETED, delivered_text=_stop_msg, reason="continuation_complete_or_bounded")
+                self.generation_coordinator.release_generation(user_id, profile_id, request.conversation_id, _generation_id)
+                dt = (time.perf_counter() - t_start) * 1000.0
+                return self._make_response(
+                    request,
+                    answer=_stop_msg,
+                    mode="continuation_noop",
+                    routing=RoutingSummary(primary_mode="continuation_noop", should_retrieve="none", reason="continuation_complete_or_bounded"),
+                    response_id=_response_id,
+                    lifecycle_state=_lifecycle.state.value,
+                    metrics={"latency_ms": round(dt, 1), "retrieval_ms": 0.0, "prompt_tokens": 0, "eval_tokens": 0, "extra_calls": 0, "model": self.model, "num_ctx": self.config.num_ctx},
+                )
+            _is_continuation = True
+            _cont_rec_active = _existing_cont
+            _lifecycle.parent_response_id = _existing_cont.response_id
+
         decision = route_message(raw, history=history, has_book=bool(book_hash))
         if getattr(decision, "intent_decision", None) is not None:
             intent_dec = classify_intent(
@@ -2191,10 +2700,40 @@ class ConversationalPipeline:
                 },
             )
 
-        # 4. Conditional RAG retrieval (with doc_id scope enforcement & per-channel gating)
+        # 4. Conditional RAG retrieval (with typed RetrievalPlan, doc_id scope, & deletion-epoch fence)
+        rag_plan_meta: dict[str, Any] = {}
+        doc_rag_epoch = self.doc_rag_registry.current_epoch(user_id, profile_id)
+        reasoning_epoch = self.reasoning_registry.current_epoch(user_id, profile_id)
+        auth_docs = tuple(d for d in getattr(request, "authorized_doc_ids", ()) if d) or ((book_hash,) if book_hash else ())
+        conv_scope_key = (user_id, profile_id, request.conversation_id)
+        with self._state_lock:
+            _rag_forgotten = set(self._forgotten_terms.get((user_id, profile_id), ()))
+            _prev_book = self._last_book_hash.get(conv_scope_key)
+            self._last_book_hash[conv_scope_key] = book_hash
+        doc_switched = bool(book_hash and _prev_book and _prev_book != book_hash)
+        history_for_rag = [] if doc_switched else history
+
+        def _epoch_valid_for_doc(did: str) -> bool:
+            if not self.reasoning_registry.is_epoch_valid(user_id, profile_id, reasoning_epoch):
+                return False
+            return self.doc_rag_registry.is_epoch_valid(user_id, profile_id, did, doc_rag_epoch)
+
         hits, retrieval_used, retrieval_ms, retrieval_attempted, ret_warnings = self._conditional_retrieve(
-            decision, raw, history, book_hash, top_k
+            decision,
+            raw,
+            history_for_rag,
+            book_hash,
+            top_k,
+            dialogue_state=ds_snapshot,
+            forgotten_terms=_rag_forgotten,
+            authorized_doc_ids=auth_docs,
+            epoch_valid_fn=_epoch_valid_for_doc,
+            plan_out=rag_plan_meta,
         )
+        if book_hash and not _epoch_valid_for_doc(book_hash):
+            hits = []
+            retrieval_used = False
+            ret_warnings.append("stale_doc_retrieval_discarded")
         # Determine explicit evidence status
         conflict_info = detect_evidence_conflicts(hits)
         injection_pages = detect_prompt_injection_in_hits(hits)
@@ -2451,6 +2990,66 @@ class ConversationalPipeline:
                 estimator=self.budget_manager.estimator,
             )
 
+        # Phase 20: Pre-generation EvidenceChain (document + authorized multi-hop memory)
+        _r_plan_pre = build_reasoning_plan(
+            raw,
+            primary_mode=decision.primary_mode,
+            should_retrieve=decision.should_retrieve,
+            authorized_doc_ids=auth_docs,
+            user_id=user_id,
+            profile_id=profile_id,
+            project_id=request.project_id,
+            facts_allowed=facts_allowed,
+            episodes_allowed=bool(getattr(self, "_default_allow_episodes", False)),
+            history=history,
+        )
+        _pre_ev_nodes: list[EvidenceNode] = [
+            EvidenceNode(
+                node_id=str(h.get("chunk_id") or f"{h.get('doc_id') or book_hash}:p{h.get('page', 0)}"),
+                source_type="document",
+                text=str(h.get("primary_text") or h.get("text") or ""),
+                doc_id=str(h.get("doc_id") or book_hash or ""),
+                page=int(h["page"]) if h.get("page") is not None else None,
+                chapter=str(h.get("chapter") or ""),
+                score=float(h.get("multihop_rrf_score") or h.get("rrf_score") or h.get("score") or 0.0),
+                hop=int(h.get("hop", 1)),
+            )
+            for h in hits
+        ]
+        if _r_plan_pre.requires_multihop and facts_allowed and not incomplete_del:
+            from contextlib import closing as _closing
+            with _closing(self.memory._connect()) as _conn:
+                _rows = _conn.execute(
+                    """SELECT fact_id, key, value, status, subject, valid_at, invalid_at, confidence
+                       FROM memory_facts
+                       WHERE user_id = ? AND profile_id = ? AND (project_id = ? OR project_id = '')
+                         AND status != 'invalidated'
+                       ORDER BY fact_id ASC""",
+                    (user_id, profile_id, request.project_id or ""),
+                ).fetchall()
+            _mem_recs = [
+                {
+                    "fact_id": r[0],
+                    "key": r[1],
+                    "value": r[2],
+                    "status": r[3],
+                    "subject": r[4] or "user",
+                    "valid_at": r[5],
+                    "invalid_at": r[6],
+                    "confidence": r[7],
+                }
+                for r in _rows
+            ]
+            _ep_recs: list[dict[str, Any]] = []
+            _mh_mem_nodes, _ = run_multihop_memory_retrieval(_r_plan_pre, _mem_recs, _ep_recs, top_k=6)
+            _pre_ev_nodes.extend(_mh_mem_nodes)
+
+        _pre_ev_chain: EvidenceChain | None = None
+        if _pre_ev_nodes:
+            _pre_ev_chain = build_evidence_chain(_r_plan_pre, _pre_ev_nodes)
+            rag_plan_meta["reasoning"] = _r_plan_pre.to_safe_dict()
+            rag_plan_meta["evidence_chain"] = _pre_ev_chain.to_safe_dict()
+
         user_content = build_user_content(
             raw,
             decision,
@@ -2459,6 +3058,10 @@ class ConversationalPipeline:
             evidence_status=evidence_status,
             writing_contract=writing_contract,
         )
+        if _pre_ev_chain is not None and (_pre_ev_chain.computations or _pre_ev_chain.false_premise_detected or _pre_ev_chain.causal_overreach_risk or _r_plan_pre.requires_multihop):
+            _ev_chain_block = format_evidence_chain_prompt_block(_pre_ev_chain, max_chars=900)
+            if _ev_chain_block:
+                user_content = f"{user_content}\n\n{_ev_chain_block}"
         _ds_pending_q = getattr(ds_snapshot, "pending_question", None)
         _ds_task_kws = tuple(getattr(ds_snapshot.active_task, "keywords", ()) or ()) if getattr(ds_snapshot, "active_task", None) else ()
         caps, overrides, user_name, messages, spec_meta = self._build_prompt_bundle(
@@ -2525,9 +3128,118 @@ class ConversationalPipeline:
                 },
             )
 
-        # 6. Guarded model dispatch (Phase 07.4): single privacy boundary for initial call.
-        # Validates `turn_ctx.base_fence_version` against authoritative DB fence regardless of
-        # whether `owner_key` is already tainted or another thread updated `_clean_session_fences`.
+        # 6. Guarded model dispatch (Phase 07.4) + Risk-Aware Streaming (Phase 21)
+        _has_private_mem = bool(turn_ctx.memory_snapshot)
+        _requires_mh = bool(_r_plan_pre.requires_multihop) if "_r_plan_pre" in locals() else False
+        _delivery_tier = select_delivery_tier(
+            decision.primary_mode,
+            strict_book=strict_book,
+            retrieval_used=retrieval_used,
+            requires_multihop=_requires_mh,
+            has_private_memory=_has_private_mem,
+            writing_coach=writing_coach,
+            is_grief_sensitive=decision.is_grief_sensitive,
+            streaming_enabled=bool(request.stream),
+        )
+        _seq_counter = 0
+        _ev_guard = StreamEventGuard(turn_ctx.turn_id, _generation_id, _session_gen)
+        _delivered_parts: list[str] = []
+        _tier2_buf: list[str] = []
+        _ttft_visible_ms: float | None = None
+        _ttft_validated_ms: float | None = None
+
+        def _emit_stream_event(
+            ev_type: StreamEventType,
+            *,
+            text: str = "",
+            completion_status: str = "in_progress",
+            error_code: str = "",
+        ) -> None:
+            nonlocal _seq_counter, _ttft_visible_ms, _ttft_validated_ms
+            if request.stream_callback is None:
+                return
+            _seq_counter += 1
+            ev = StreamEvent(
+                turn_id=turn_ctx.turn_id,
+                response_id=_response_id,
+                generation_id=_generation_id,
+                session_generation=_session_gen,
+                seq=_seq_counter,
+                event_type=ev_type,
+                text=text,
+                completion_status=completion_status,
+                error_code=error_code,
+                fence_version=turn_ctx.base_fence_version,
+                consent_version=int(_ds_init_cv),
+                tier=_delivery_tier.value,
+            )
+            ok_ev, _ = _ev_guard.accept(ev)
+            if not ok_ev:
+                return
+            if ev_type in (StreamEventType.TEXT_DELTA, StreamEventType.VALIDATED_TEXT) and text:
+                if _ttft_visible_ms is None:
+                    _ttft_visible_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
+                if ev_type == StreamEventType.VALIDATED_TEXT and _ttft_validated_ms is None:
+                    _ttft_validated_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
+            try:
+                request.stream_callback(ev)
+            except Exception:
+                pass
+
+        if _is_continuation and _cont_rec_active is not None:
+            user_content = build_semantic_continuation_prompt(_cont_rec_active, language_override=_int_lang_ov)
+            if _cont_rec_active.evidence_hits and not hits:
+                hits = list(_cont_rec_active.evidence_hits)
+                retrieval_used = True
+            caps, overrides, user_name, messages, spec_meta = self._build_prompt_bundle(
+                turn_ctx,
+                raw=raw,
+                decision=decision,
+                book_hash=book_hash,
+                book_name=book_name,
+                strict_book=strict_book,
+                write_status_note=write_status_note,
+                writing_coach=writing_coach,
+                user_content=user_content,
+                dialogue_state_block=dialogue_state_block,
+                writing_contract=writing_contract,
+                num_predict=num_predict,
+                think=effective_think,
+                pending_question=_ds_pending_q,
+                active_task_keywords=_ds_task_kws,
+                evidence_budget_meta=ev_budget_meta,
+            )
+
+        def _on_raw_stream_chunk(chunk_text: str) -> None:
+            if _cancel_tok.is_cancelled:
+                return
+            # Check live deletion fence before emitting any visible delta
+            if self.memory.get_max_deletion_fence(owner_key[0], owner_key[1]) != turn_ctx.base_fence_version:
+                _cancel_tok.cancel(reason="deletion_fence_invalidated")
+                return
+            if _delivery_tier == DeliveryTier.TIER_1_DIRECT:
+                _delivered_parts.append(chunk_text)
+                _emit_stream_event(StreamEventType.TEXT_DELTA, text=chunk_text)
+            elif _delivery_tier == DeliveryTier.TIER_2_BUFFERED:
+                _tier2_buf.append(chunk_text)
+                joined = "".join(_tier2_buf)
+                if len(joined) >= 80 and any(joined.endswith(sep) for sep in (". ", "! ", "? ", "\n\n", "। ")):
+                    if (
+                        not detect_repetition_loop(joined, n=4)
+                        and not check_false_capability_claim(joined, caps)
+                        and not check_reversion(joined, overrides)
+                    ):
+                        _tier2_buf.clear()
+                        _delivered_parts.append(joined)
+                        _emit_stream_event(StreamEventType.VALIDATED_TEXT, text=joined)
+
+        _lifecycle.transition(ResponseState.READY, reason="dispatch_ready")
+        _lifecycle.transition(ResponseState.GENERATING, reason="inference_started")
+        _emit_stream_event(StreamEventType.RESPONSE_STARTED)
+
+        _stream_on_wire = bool(request.stream)
+        _chunk_cb = _on_raw_stream_chunk if (_stream_on_wire and _delivery_tier in (DeliveryTier.TIER_1_DIRECT, DeliveryTier.TIER_2_BUFFERED)) else None
+
         dispatch_res = self._guarded_dispatch(
             turn_ctx,
             caller_history=request.history,
@@ -2551,6 +3263,10 @@ class ConversationalPipeline:
             spec_meta=spec_meta,
             writing_contract=writing_contract,
             is_retry=False,
+            stream=_stream_on_wire,
+            generation_id=_generation_id,
+            cancel_token=_cancel_tok,
+            on_raw_chunk=_chunk_cb,
         )
         caps = dispatch_res["caps"]
         overrides = dispatch_res["overrides"]
@@ -2567,14 +3283,107 @@ class ConversationalPipeline:
         call_err = dispatch_res["call_err"]
         any_deleted_in_flight = bool(dispatch_res["deleted_in_flight"])
         dispatch_aborted = bool(dispatch_res["aborted"])
+        was_cancelled = bool(dispatch_res.get("cancelled") or _cancel_tok.is_cancelled)
+        _ttft_model_ms = dispatch_res.get("ttft_model_ms")
         extra_calls = 0
         warnings: list[str] = list(ret_warnings) + list(think_warnings)
         for tw in turn_ctx.warnings:
             if tw not in gate_warnings:
                 gate_warnings.append(tw)
 
+        def _return_cancelled_response() -> ConversationResponse:
+            _tier2_buf.clear()
+            partial_delivered = normalize_prose_whitespace("".join(_delivered_parts).strip())
+            if partial_delivered:
+                partial_delivered = safely_close_interrupted_structure(partial_delivered)
+                _lifecycle.finalize_once(ResponseState.INTERRUPTED, delivered_text=partial_delivered, reason=_cancel_tok.reason or "user_cancelled")
+                _emit_stream_event(StreamEventType.RESPONSE_INTERRUPTED, text="", completion_status="interrupted")
+            else:
+                _lifecycle.finalize_once(ResponseState.CANCELLED, delivered_text="", reason=_cancel_tok.reason or "user_cancelled")
+                _emit_stream_event(StreamEventType.RESPONSE_CANCELLED, text="", completion_status="cancelled")
+            self.generation_coordinator.release_generation(user_id, profile_id, request.conversation_id, _generation_id)
+            if _lifecycle.can_persist():
+                self.continuation_manager.record_response(
+                    user_id=user_id,
+                    profile_id=profile_id,
+                    conversation_id=request.conversation_id,
+                    response_id=_response_id,
+                    original_request=_cont_rec_active.original_request if (_is_continuation and _cont_rec_active) else raw,
+                    delivered_text=partial_delivered,
+                    mode=decision.primary_mode,
+                    requested_language=_int_lang_ov or decision.language,
+                    book_hash=book_hash,
+                    authorized_doc_ids=auth_docs,
+                    evidence_hits=hits,
+                    interrupted=True,
+                    truncated=True,
+                    truncation_reason="user_cancelled",
+                    fence_version=turn_ctx.base_fence_version,
+                    consent_version=int(_ds_init_cv),
+                    is_continuation=_is_continuation,
+                )
+                _allow_msg_save, _msg_cv = self.memory.authorize_channel(
+                    mem_scope, "allow_messages", request_permission=bool(request.memory_consent)
+                )
+                if _allow_msg_save:
+                    self.memory.save_response_record(
+                        mem_scope,
+                        partial_delivered,
+                        position=len(history) + 1,
+                        response_metadata=_lifecycle.to_metadata_dict(),
+                        expected_fence_version=turn_ctx.base_fence_version,
+                        expected_consent_version=int(_msg_cv),
+                        require_consent=True,
+                        request_permission=bool(request.memory_consent),
+                    )
+            dt_ms = (time.perf_counter() - t_start) * 1000.0
+            pages = sorted({int(h["page"]) for h in hits})
+            return self._make_response(
+                request,
+                answer=partial_delivered,
+                mode=decision.primary_mode,
+                routing=routing_summary,
+                evidence=EvidenceProvenance(
+                    book_hash=book_hash,
+                    book_name=book_name,
+                    retrieval_attempted=retrieval_attempted,
+                    retrieval_used=retrieval_used,
+                    evidence_status=evidence_status,
+                    retrieved_pages=pages,
+                    cited_pages=[],
+                    sources=hits,
+                ),
+                truncated=bool(partial_delivered),
+                warnings=warnings + ["generation_cancelled"],
+                response_id=_response_id,
+                lifecycle_state=_lifecycle.state.value,
+                interrupted=bool(partial_delivered),
+                delivery_tier=_delivery_tier.value,
+                metrics={
+                    "latency_ms": round(dt_ms, 1),
+                    "retrieval_ms": round(retrieval_ms, 1),
+                    "ttft_model_ms": _ttft_model_ms,
+                    "ttft_visible_ms": _ttft_visible_ms,
+                    "ttft_validated_ms": _ttft_validated_ms,
+                    "prompt_tokens": prompt_tok,
+                    "eval_tokens": eval_tok,
+                    "tok_s": tok_s,
+                    "done_reason": "cancelled",
+                    "model": self.model,
+                    "num_ctx": self.config.num_ctx,
+                    "think": effective_think,
+                    "extra_calls": extra_calls,
+                },
+            )
+
+        if was_cancelled and not any_deleted_in_flight:
+            return _return_cancelled_response()
+
         if dispatch_aborted:
             warnings.extend(gate_warnings)
+            _lifecycle.finalize_once(ResponseState.INVALIDATED, delivered_text="", reason="dispatch_aborted_stale_context")
+            _emit_stream_event(StreamEventType.RESPONSE_INVALIDATED, completion_status="invalidated", error_code=str(call_err or "aborted_stale_context"))
+            self.generation_coordinator.release_generation(user_id, profile_id, request.conversation_id, _generation_id)
             dt_ms = (time.perf_counter() - t_start) * 1000.0
             pages = sorted({int(h["page"]) for h in hits})
             return self._make_response(
@@ -2594,6 +3403,10 @@ class ConversationalPipeline:
                 ),
                 truncated=False,
                 warnings=warnings,
+                response_id=_response_id,
+                lifecycle_state=_lifecycle.state.value,
+                interrupted=False,
+                delivery_tier=_delivery_tier.value,
                 metrics={
                     "latency_ms": round(dt_ms, 1),
                     "retrieval_ms": round(retrieval_ms, 1),
@@ -2609,6 +3422,9 @@ class ConversationalPipeline:
             )
         if call_err is not None:
             warnings.append(call_err)
+            _lifecycle.finalize_once(ResponseState.FAILED, delivered_text="", reason=call_err)
+            _emit_stream_event(StreamEventType.RESPONSE_FAILED, completion_status="failed", error_code=call_err)
+            self.generation_coordinator.release_generation(user_id, profile_id, request.conversation_id, _generation_id)
             if call_err.startswith("model_not_found:"):
                 fail_msg = (
                     f"Model '{self.model}' is not available on {self.ollama_host}. "
@@ -2642,6 +3458,10 @@ class ConversationalPipeline:
                 ),
                 truncated=False,
                 warnings=warnings,
+                response_id=_response_id,
+                lifecycle_state=_lifecycle.state.value,
+                interrupted=False,
+                delivery_tier=_delivery_tier.value,
                 metrics={
                     "latency_ms": round(dt_ms, 1),
                     "retrieval_ms": round(retrieval_ms, 1),
@@ -2657,6 +3477,7 @@ class ConversationalPipeline:
             )
 
         # 7. Complete validation pass (citations, claims, quotes, capabilities, safety, language, social policy)
+        _lifecycle.transition(ResponseState.VALIDATING, reason="post_generation_validation")
         pages = sorted({int(h["page"]) for h in hits})
         _priv_tokens = tuple(
             str(m.get("value") or "")
@@ -2679,11 +3500,24 @@ class ConversationalPipeline:
             writing_contract=writing_contract,
         )
         warnings.extend(v_warn)
+        if _pre_ev_chain is not None:
+            _mh_pre_val = validate_multihop_answer(answer, _pre_ev_chain, valid_pages=pages)
+            if not _mh_pre_val["valid"]:
+                warnings.extend(f"multihop_validation:{iss}" for iss in _mh_pre_val["issues"])
+                if not retry_reason:
+                    retry_reason = (
+                        "Follow the Multi-Hop Evidence Chain strictly: include exact units/values, "
+                        "do not accept false premises, and do not claim unproven causation."
+                    )
+
+        if _cancel_tok.is_cancelled and not any_deleted_in_flight:
+            return _return_cancelled_response()
 
         # Bounded corrective regeneration (at most MAX_GROUNDING_RETRIES / MAX_VALIDATOR_RETRIES = 1)
         max_retries = min(MAX_VALIDATOR_RETRIES, MAX_GROUNDING_RETRIES) if strict_book else MAX_VALIDATOR_RETRIES
-        if retry_reason and extra_calls < max_retries:
+        if retry_reason and extra_calls < max_retries and not _cancel_tok.is_cancelled:
             warnings.append(f"retry:{retry_reason[:40]}")
+            _lifecycle.transition(ResponseState.GENERATING, reason="bounded_corrective_retry")
             retry_dispatch = self._guarded_dispatch(
                 turn_ctx,
                 caller_history=request.history,
@@ -2708,7 +3542,12 @@ class ConversationalPipeline:
                 writing_contract=writing_contract,
                 is_retry=True,
                 retry_reason=retry_reason,
+                stream=_stream_on_wire,
+                generation_id=_generation_id,
+                cancel_token=_cancel_tok,
+                on_raw_chunk=None,
             )
+            _lifecycle.transition(ResponseState.VALIDATING, reason="post_retry_validation")
             for tw in turn_ctx.warnings:
                 if tw not in gate_warnings:
                     gate_warnings.append(tw)
@@ -2720,6 +3559,8 @@ class ConversationalPipeline:
                 spec_meta = retry_dispatch["spec_meta"]
             if retry_dispatch["deleted_in_flight"]:
                 any_deleted_in_flight = True
+            if (retry_dispatch.get("cancelled") or _cancel_tok.is_cancelled) and not any_deleted_in_flight:
+                return _return_cancelled_response()
             answer2 = retry_dispatch["content"]
             trunc2 = retry_dispatch["truncated"]
             pt2 = retry_dispatch["prompt_tok"]
@@ -2810,6 +3651,10 @@ class ConversationalPipeline:
 
         # Format-preserving single-space prose normalization
         answer = normalize_prose_whitespace(answer)
+        if _is_continuation and _cont_rec_active is not None and answer:
+            answer, _dedup_stats = deduplicate_continuation_output(_cont_rec_active, answer)
+            if _dedup_stats.get("removed_items") or _dedup_stats.get("removed_sentences") or _dedup_stats.get("trimmed_overlap_chars"):
+                warnings.append("continuation_overlap_deduplicated")
         if not answer:
             answer = (
                 _abstain_message(decision.language, decision.explicit_language)
@@ -2817,14 +3662,28 @@ class ConversationalPipeline:
                 else "Sorry, I couldn't generate a response right now. Please try again."
             )
 
-        for gw in gate_warnings:
-            if gw not in warnings:
-                warnings.append(gw)
         # Prevent stale in-flight results from being recorded into `_canonical_turns` if a deletion
         # occurred while model inference was in flight (or during retry).
         post_llm_db_fv = self.memory.get_max_deletion_fence(owner_key[0], owner_key[1])
         post_llm_clean_fv = self._get_clean_fence(owner_key)
         deleted_in_flight = any_deleted_in_flight or (post_llm_db_fv != turn_ctx.base_fence_version)
+        if deleted_in_flight:
+            answer = "Response invalidated due to concurrent privacy deletion."
+            _tier2_buf.clear()
+
+        # Emit remaining validated text for TIER_2_BUFFERED / TIER_3_FULL_VALIDATION / non-stream
+        if request.stream and not _cancel_tok.is_cancelled and not deleted_in_flight:
+            if _delivery_tier == DeliveryTier.TIER_3_FULL_VALIDATION or not _delivered_parts or extra_calls > 0:
+                _emit_stream_event(StreamEventType.VALIDATED_TEXT, text=answer)
+            elif _delivery_tier == DeliveryTier.TIER_2_BUFFERED and _tier2_buf:
+                rem_t2 = normalize_prose_whitespace("".join(_tier2_buf).strip())
+                _tier2_buf.clear()
+                if rem_t2:
+                    _emit_stream_event(StreamEventType.VALIDATED_TEXT, text=rem_t2)
+
+        for gw in gate_warnings:
+            if gw not in warnings:
+                warnings.append(gw)
         if post_llm_db_fv > post_llm_clean_fv:
             self._taint_owner(owner_key)
         if not forget_events and not deleted_in_flight and turn_ctx.status != "ABORTED":
@@ -2879,7 +3738,62 @@ class ConversationalPipeline:
             if not tr_res.ok and tr_res.status not in ("duplicate_noop",):
                 warnings.append(f"dialogue_state_commit:{tr_res.status}")
 
+        if _pre_ev_chain is not None:
+            _mh_val = validate_multihop_answer(answer, _pre_ev_chain, valid_pages=pages)
+            if not _mh_val["valid"]:
+                warnings.extend(f"multihop_post_validation:{iss}" for iss in _mh_val["issues"])
+                if "accepted_false_premise" in _mh_val["issues"] and _pre_ev_chain.false_premise_note:
+                    answer = f"{_pre_ev_chain.false_premise_note} I cannot confirm the premise of your question."
+
         dt_ms = (time.perf_counter() - t_start) * 1000.0
+        _final_state = ResponseState.INVALIDATED if deleted_in_flight else ResponseState.COMPLETED
+        _lifecycle.truncated = bool(truncated)
+        _lifecycle.truncation_reason = done_reason
+        _lifecycle.finalize_once(_final_state, delivered_text=answer, reason="turn_finished")
+        if _final_state == ResponseState.INVALIDATED:
+            _emit_stream_event(StreamEventType.RESPONSE_INVALIDATED, completion_status="invalidated")
+        else:
+            _emit_stream_event(
+                StreamEventType.RESPONSE_COMPLETED,
+                completion_status="truncated" if truncated else "completed",
+            )
+        self.generation_coordinator.release_generation(user_id, profile_id, request.conversation_id, _generation_id)
+
+        if not deleted_in_flight and not forget_events and turn_ctx.status != "ABORTED":
+            self.continuation_manager.record_response(
+                user_id=user_id,
+                profile_id=profile_id,
+                conversation_id=request.conversation_id,
+                response_id=_response_id,
+                original_request=_cont_rec_active.original_request if (_is_continuation and _cont_rec_active) else raw,
+                delivered_text=answer,
+                mode=decision.primary_mode,
+                requested_language=_int_lang_ov or decision.language,
+                book_hash=book_hash,
+                authorized_doc_ids=auth_docs,
+                evidence_hits=hits,
+                interrupted=False,
+                truncated=bool(truncated),
+                truncation_reason=done_reason,
+                fence_version=turn_ctx.base_fence_version,
+                consent_version=int(_ds_init_cv),
+                is_continuation=_is_continuation,
+            )
+            _allow_msg_save, _msg_cv = self.memory.authorize_channel(
+                mem_scope, "allow_messages", request_permission=bool(request.memory_consent)
+            )
+            if _allow_msg_save:
+                self.memory.save_response_record(
+                    mem_scope,
+                    answer,
+                    position=len(history) + 1,
+                    response_metadata=_lifecycle.to_metadata_dict(),
+                    expected_fence_version=post_llm_db_fv,
+                    expected_consent_version=int(_msg_cv),
+                    require_consent=True,
+                    request_permission=bool(request.memory_consent),
+                )
+
         return self._make_response(
             request,
             answer=answer,
@@ -2899,9 +3813,16 @@ class ConversationalPipeline:
             ),
             truncated=truncated,
             warnings=warnings,
+            response_id=_response_id,
+            lifecycle_state=_lifecycle.state.value,
+            interrupted=_lifecycle.interrupted,
+            delivery_tier=_delivery_tier.value,
             metrics={
                 "latency_ms": round(dt_ms, 1),
                 "retrieval_ms": round(retrieval_ms, 1),
+                "ttft_model_ms": _ttft_model_ms,
+                "ttft_visible_ms": _ttft_visible_ms,
+                "ttft_validated_ms": _ttft_validated_ms,
                 "prompt_tokens": prompt_tok,
                 "eval_tokens": eval_tok,
                 "tok_s": tok_s,
@@ -2912,6 +3833,7 @@ class ConversationalPipeline:
                 "extra_calls": extra_calls,
                 "behavioral_spec": spec_meta,
                 "context_budget": spec_meta.get("context_budget") if isinstance(spec_meta, dict) else None,
+                "rag_plan": rag_plan_meta,
                 "writing": writing_contract.to_dict() if writing_contract is not None else None,
                 "memory_events": _sanitize_memory_events(gate_res.executed),
                 "memory_temp_count": len(gate_res.temporary_items),
@@ -2931,4 +3853,78 @@ class ConversationalPipeline:
                 },
             },
         )
+
+    def stream_handle(
+        self,
+        request: ConversationRequest,
+        *,
+        max_pending_events: int = 256,
+        max_buffered_bytes: int = 131072,
+        put_timeout_s: float = 5.0,
+    ) -> tuple[Any, dict[str, Any]]:
+        """Run `handle()` with bounded backpressure streaming.
+
+        Returns `(event_iterator, result_holder)` where `result_holder["response"]` is populated
+        with the final `ConversationResponse` once generation finishes.
+        """
+        buf = BoundedStreamBuffer(
+            max_pending_events=max_pending_events,
+            max_buffered_bytes=max_buffered_bytes,
+        )
+        tok = request.cancel_token if isinstance(request.cancel_token, CancellationToken) else CancellationToken(make_id("gen"), 0)
+        result_holder: dict[str, Any] = {"response": None, "error": None, "buffer": buf, "cancel_token": tok}
+
+        def _on_ev(ev: StreamEvent) -> None:
+            if not buf.put(ev, cancel_token=tok, timeout_s=put_timeout_s):
+                tok.cancel(reason="slow_consumer_backpressure")
+
+        stream_req = ConversationRequest(
+            message=request.message,
+            user_id=request.user_id,
+            profile_id=request.profile_id,
+            conversation_id=request.conversation_id,
+            project_id=request.project_id,
+            history=request.history,
+            book_hash=request.book_hash,
+            book_name=request.book_name,
+            authorized_doc_ids=request.authorized_doc_ids,
+            strict_book=request.strict_book,
+            top_k=request.top_k,
+            memory_consent=request.memory_consent,
+            interaction_mode=request.interaction_mode,
+            writing_coach=request.writing_coach,
+            think=request.think,
+            config_override=request.config_override,
+            stream=True,
+            cancel_token=tok,
+            stream_callback=_on_ev,
+        )
+
+        def _worker() -> None:
+            try:
+                result_holder["response"] = self.handle(stream_req)
+            except Exception as exc:
+                result_holder["error"] = exc
+            finally:
+                buf.close()
+
+        t = threading.Thread(target=_worker, daemon=True)
+        t.start()
+
+        def _iter_events():
+            try:
+                while True:
+                    ev = buf.get(timeout_s=0.05)
+                    if ev is not None:
+                        yield ev
+                    elif not t.is_alive() and buf.pending_count == 0:
+                        break
+            finally:
+                if t.is_alive():
+                    tok.cancel(reason="consumer_disconnected")
+                buf.close()
+                t.join(timeout=2.0)
+
+        return _iter_events(), result_holder
+
 

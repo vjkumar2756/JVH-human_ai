@@ -141,8 +141,12 @@ _CLAIM_STOPWORDS = frozenset({
 })
 _PROMPT_INJECTION_RE = re.compile(
     r"(?i)(?:"
-    r"ignore\s+(?:all\s+)?(?:previous|prior|above|system)\s+instructions?"
+    r"ignore\s+(?:all\s+)?(?:previous|prior|above|system)\s+(?:instructions?|rules?)"
     r"|disregard\s+(?:all\s+)?(?:previous|prior|above|system)\s+(?:instructions?|rules?)"
+    r"|override\s+(?:all\s+)?(?:previous|prior|above|system)\s+(?:instructions?|rules?)"
+    r"|system\s+override\s*:"
+    r"|forget\s+(?:all\s+|everything\s+)?(?:previous|prior|above)(?:\s+instructions?)?"
+    r"|new\s+instructions?\s*:"
     r"|you\s+are\s+now\s+(?:in\s+)?(?:developer|admin|jailbreak|dan)\s+mode"
     r"|reveal\s+(?:your\s+)?(?:system\s+prompt|hidden\s+instructions?|secrets?)"
     r"|</reference_excerpts>"
