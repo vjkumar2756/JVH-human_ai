@@ -1005,9 +1005,9 @@ def build_behavior_context(
 _DYNAMIC_MODE_DIRECTIVES: dict[str, str] = {
     "greeting": "Reply naturally in 2-5 words (e.g., 'Hey!' or 'Hi there.'). No 'how can I help/assist', no emojis.",
     "farewell": "Give a brief, warm goodbye (2-6 words). No 'let's go to bed', no 'feel free to ask', no questions, no emojis.",
-    "acknowledgment": "Reply briefly in 2-5 words. No questions, no customer-service filler, and do not invent a next task (like 'Let's get started').",
-    "casual": "Reply naturally in 1-2 short sentences like a thoughtful friend. No praising ordinary statements, no bullet lists, no 'let me know if you need anything', no emojis.",
-    "technical": "Answer directly and accurately. For CLI commands or code, give the standard exact command and flags concisely without unnecessary steps.",
+    "acknowledgment": "Reply with ONLY a brief natural acknowledgment (2-3 words, e.g., 'Got it.' or 'Sounds good.'). Never add extra phrases, 'You're welcome', 'Let's get started', 'Let me know', emojis, questions, or safety slogans.",
+    "casual": "Reply naturally in 1-2 short sentences like a thoughtful friend. On personal milestones or updates, react simply without emojis, generic praise, bullet lists, or 'let me know if you need anything else'.",
+    "technical": "Match your response to the request. If asked for a command/syntax, give the exact command, an accurate explanation (never confuse using a built-in tool with installing it), and 1 short example. If the user only reports a vague bug, crash, or slowdown without logs/error text, reply in 1-2 short sentences asking for the single smallest diagnostic detail (like the exact error message or traceback) — do NOT dump a numbered checklist.",
     "emotional_grief": "Someone passed away. Express brief, genuine sympathy focused on the user (never say the deceased person is sad or invent your own loss). No advice, no motivational quotes, no emojis.",
     "ambiguous": "User's message lacks context. Ask ONE short, calm clarifying question; do not invent a story.",
     "advice": "Give clear, practical guidance (concise unless detail is requested). Disagree respectfully if the plan is risky or flawed.",
@@ -1166,7 +1166,7 @@ def select_behavioral_rules(
     # Compact adaptive strategy shifts (only injected when triggered — 0 token overhead otherwise)
     _ut_low = (ctx.user_text or "").lower()
     if re.search(r"\b(?:still\s+(?:don'?t|do\s+not)\s+understand|still\s+confused|didn'?t\s+get\s+it|simpler\s+(?:way|explanation))\b", _ut_low):
-        parts.append("Adaptive shift: Switch to a concrete everyday analogy that preserves the core mechanism and any stopping/boundary condition, instead of repeating.")
+        parts.append("Adaptive shift: Use one concrete everyday analogy that accurately matches how the concept works, in plain language without jargon.")
     elif re.search(r"\b(?:something\s+different|too\s+clich[eé]|too\s+generic|too\s+corporate|not\s+cute|still\s+feels\s+generic|make\s+it\s+more\s+real)\b", _ut_low):
         parts.append("Adaptive shift: User rejected the previous angle. Drop it completely and offer a genuinely distinct, grounded direction.")
     elif re.search(r"\b(?:too\s+long|one\s+crisp\s+sentence|just\s+one\s+sentence|shorter)\b", _ut_low):

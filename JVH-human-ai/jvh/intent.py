@@ -312,7 +312,9 @@ _IMPLICIT_TECH_PROBLEM_RE = re.compile(
 _GRAMMAR_EDIT_RE = re.compile(
     r"\b(?:fix\s+grammar|grammar\s+fix(?:\s+only)?|grammar\s+only|only\s+grammar(?:\s+fix)?|"
     r"fix\s+(?:the\s+)?spelling|correct\s+(?:the\s+)?spelling|spelling\s+(?:fix|check|correction)(?:\s+only)?|"
-    r"proofread|minimal\s+edit|correct\s+the\s+grammar|polish\s+this|rewrite\s+(?:this|it)|make\s+(?:this|it)\s+(?:polite|formal|professional))\b",
+    r"just\s+tighten|tighten\s+(?:this|it)|improve\s+clarity|keep\s+my\s+\w+\s+(?:tone|style|voice)|"
+    r"keep\s+it\s+short(?:\s+and\s+natural)?|rewrite\s+(?:this|it|naturally|plainly|clearly|short)|"
+    r"proofread|minimal\s+edit|correct\s+the\s+grammar|polish\s+this|make\s+(?:this|it)\s+(?:polite|formal|professional))\b",
     re.I,
 )
 _TRANSLATE_RE = re.compile(r"\b(?:translate|translation|anuvad|in\s+english\s+please|meaning\s+in\s+hindi)\b", re.I)

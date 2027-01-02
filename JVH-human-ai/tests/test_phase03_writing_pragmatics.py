@@ -41,6 +41,19 @@ class TestPhase03WritingPragmatics(unittest.TestCase):
         self.assertEqual(_extract_numbers_and_words("She do not like coffee."), ())
         self.assertEqual(_extract_numbers_and_words("She does not like coffee."), ())
 
+    def test_english_do_and_the_not_treated_as_hindi(self):
+        self.assertFalse(_has_hindi_context("He do not want to attend the call tomorrow."))
+        self.assertEqual(_extract_numbers_and_words("He do not want to attend the call tomorrow."), ())
+
+    def test_spelling_fix_yesterday_does_not_trigger_tense_shift(self):
+        from jvh.writing import WritingMode, validate_writing_output
+        res = validate_writing_output(
+            "I recieve the mesage yesterdy.",
+            "I receive the message yesterday.",
+            mode=WritingMode.GRAMMAR_ONLY,
+        )
+        self.assertNotIn("tense_shifted", res.hard_issues)
+
     def test_hindi_and_hinglish_do_numeral_preserved(self):
         self.assertTrue(_has_hindi_context("मुझे दो किताबें चाहिए"))
         self.assertIn("2", _extract_numbers_and_words("मुझे दो किताबें चाहिए"))
@@ -105,7 +118,8 @@ class TestPhase03WritingPragmatics(unittest.TestCase):
         caps = CapabilityRegistry()
         rd = _route("Okay, got it.", history=[], has_book=False)
         res = build_behavioral_system_prompt(rd, caps, user_text="Okay, got it.")
-        self.assertIn("do not invent a next task", res.system_prompt)
+        self.assertIn("Let's get started", res.system_prompt)
+        self.assertIn("safety slogans", res.system_prompt)
 
     def test_explanation_recovery_directive_is_generalized(self):
         caps = CapabilityRegistry()
@@ -113,7 +127,7 @@ class TestPhase03WritingPragmatics(unittest.TestCase):
         res = build_behavioral_system_prompt(
             rd, caps, user_text="I still don't understand, give a simpler explanation."
         )
-        self.assertIn("stopping/boundary condition", res.system_prompt)
+        self.assertIn("accurately matches how the concept works", res.system_prompt)
 
     def test_technical_directive_present_in_technical_mode(self):
         caps = CapabilityRegistry()
@@ -121,7 +135,8 @@ class TestPhase03WritingPragmatics(unittest.TestCase):
         res = build_behavioral_system_prompt(
             rd, caps, user_text="What command renames a git branch locally?"
         )
-        self.assertIn("standard exact command and flags", res.system_prompt)
+        self.assertIn("exact command", res.system_prompt)
+        self.assertIn("do NOT dump a numbered checklist", res.system_prompt)
 
 
 if __name__ == "__main__":

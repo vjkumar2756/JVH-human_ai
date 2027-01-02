@@ -99,8 +99,8 @@ _HINDI_NUMBER_WORDS: dict[str, int] = {
 }
 _ROMAN_HINDI_CONTEXT_RE = re.compile(
     r"\b(?:hai|hain|nahi|nhi|mein|kya|bhi|sirf|bas|kul|bhai|yaar|rupay|rupee|"
-    r"din|log|baar|baat|samajh|karo|karenge|hoga|hogi|tha|thi|the|aur|ya|ghar|"
-    r"saal|mahine|ghante|minute|cheez|chiz|kaam|kitne|kitna|kitni|zyada|kam)\b",
+    r"din|log|baar|baat|samajh|karo|karenge|hoga|hogi|tha|thi|aur|ya|ghar|"
+    r"saal|mahine|ghante|cheez|chiz|kaam|kitne|kitna|kitni|zyada|kam)\b",
     re.I,
 )
 
@@ -949,8 +949,20 @@ def validate_writing_output(
         s_tense = _detect_tense(src)
         d_tense = _detect_tense(dst)
         if s_tense in ("past", "present", "future") and d_tense in ("past", "present", "future") and s_tense != d_tense:
-            hard.append("tense_shifted")
-            details["tense"] = {"src": s_tense, "dst": d_tense}
+            # Avoid false tense_shifted when the only new marker is a spelling fix of a source typo (e.g. yesterdy -> yesterday).
+            _src_words = re.findall(r"[a-z]+", src.lower())
+            _marker_pat = _PAST_MARKERS if d_tense == "past" else _FUTURE_MARKERS
+            _dst_markers = [m.group(0).lower() for m in _marker_pat.finditer(dst)]
+            _spelling_artifact = bool(_dst_markers) and all(
+                any(
+                    sw != dm and abs(len(sw) - len(dm)) <= 2 and _levenshtein_le_2(sw, dm)
+                    for sw in _src_words
+                )
+                for dm in _dst_markers
+            )
+            if not _spelling_artifact:
+                hard.append("tense_shifted")
+                details["tense"] = {"src": s_tense, "dst": d_tense}
 
     # 10. Narrative POV shift (any pair among 1st / 2nd / 3rd person)
     if mode != WritingMode.TRANSLATE and not allow_pov_change:
@@ -1299,25 +1311,45 @@ class StoryContinuityState:
 # 10. Compact Prompt Directive Builders
 # ---------------------------------------------------------------------------
 
+def _levenshtein_le_2(a: str, b: str) -> bool:
+    """Return True if edit distance between short lowercase words `a` and `b` is <= 2."""
+    if abs(len(a) - len(b)) > 2:
+        return False
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        curr = [i]
+        row_min = i
+        for j, cb in enumerate(b, 1):
+            cost = 0 if ca == cb else 1
+            val = min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost)
+            curr.append(val)
+            if val < row_min:
+                row_min = val
+        if row_min > 2:
+            return False
+        prev = curr
+    return prev[-1] <= 2
+
+
 def build_writing_contract_prompt(contract: WritingTaskContract) -> str:
     """Render a compact, token-efficient system directive for the active writing contract."""
     if contract.mode == WritingMode.GRAMMAR_ONLY:
         lines = [
             "[Writing mode: GRAMMAR_ONLY]",
             "Fix grammar, spelling, and punctuation ONLY. Preserve original vocabulary, tone, formality, headings, length, names, numbers, dates, URLs/code, negations, double-negations, uncertainty, tense, and commitments.",
-            "Do NOT rewrite unnecessarily, add explanations, or add new arguments. Return the minimal corrected text only.",
+            "Do NOT rewrite unnecessarily, add explanations, sign-offs, or new arguments. Return ONLY the minimal corrected text.",
         ]
     elif contract.mode == WritingMode.POLISH:
         lines = [
             "[Writing mode: POLISH]",
-            f"Improve clarity and flow for audience '{contract.audience}' while preserving exact intent, facts, names, numbers, dates, negations, uncertainty, commitments, tense, POV, and technical terms.",
-            "Avoid generic AI clichés and excessive headings. Do NOT invent new facts.",
+            f"Improve clarity and flow for audience '{contract.audience}' using plain, active verbs while preserving exact intent, facts, author voice, names, numbers, dates, negations, uncertainty, commitments, tense, POV, and technical terms.",
+            "Return ONLY the revised text with no commentary or sign-off (never add 'Let me know if...'). Do NOT invent new facts.",
         ]
     elif contract.mode == WritingMode.REWRITE:
         lines = [
             f"[Writing mode: REWRITE | tone={contract.tone} | audience={contract.audience}]",
-            "Follow the user's rewriting instructions while preserving facts, names, numbers, dates, negations, commitments, and identifiers unless the user explicitly asked to change them.",
-            "Avoid generic AI filler phrases.",
+            "Follow the user's rewriting instructions and preserve their tone, sharpness, and distinctive voice (if asked to keep a blunt/dry/casual style, tighten only filler — do not sanitize or make it corporate).",
+            "Preserve facts, names, numbers, dates, negations, commitments, and identifiers unless asked to change them. Return ONLY the rewritten text with no commentary or sign-off (never add 'Let me know if...').",
         ]
     elif contract.mode == WritingMode.TRANSLATE:
         lines = [
